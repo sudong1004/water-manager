@@ -8,7 +8,7 @@ import { USE_SUPABASE } from "../lib/supabase/env";
 import { browserClient } from "../lib/supabase/client";
 import CustomerForm from "./CustomerForm";
 import CustomerDetail from "./CustomerDetail";
-import DashboardView from "./DashboardView";
+import DashboardView, { InsightView } from "./DashboardView";
 import CustomersView from "./CustomersView";
 import PaymentsView from "./PaymentsView";
 import ImportView from "./ImportView";
@@ -18,8 +18,9 @@ import CheckView from "./CheckView";
 import TrashView from "./TrashView";
 import MoreView from "./MoreView";
 
-type Tab = "home" | "customers" | "map" | "calendar" | "more" | "payments" | "import" | "check" | "trash";
-const MORE_PAGES: Tab[] = ["more", "payments", "import", "check", "trash"]; // 더보기 아래 화면들
+type Tab = "home" | "customers" | "map" | "calendar" | "more" | "payments" | "import" | "check" | "trash" | "activity" | "debt" | "recent" | "regions";
+const MORE_PAGES: Tab[] = ["more", "payments", "import", "check", "trash", "activity", "debt", "recent", "regions"]; // 더보기 아래 화면들
+const PAGE_TITLE: Partial<Record<Tab, string>> = { payments: "수납", import: "엑셀 가져오기", check: "점검 · 백업", trash: "휴지통", activity: "최근 활동", debt: "미수금 고객", recent: "최근 등록 고객", regions: "지역별 고객 수" };
 type Mode = { type: "view"; id: string } | { type: "edit"; id: string } | { type: "new" } | null;
 
 const TABS: { k: Tab; icon: string; label: string }[] = [
@@ -273,6 +274,12 @@ export default function CustomerApp() {
           {tab === "customers" && <CustomersView key={segKey} customers={list} balances={balances} records={records} initialSeg={seg} open={open} trashCount={trash.length} onTrash={() => setTab("trash")} onImport={() => setTab("import")} onNew={() => setMode({ type: "new" })} />}
           {tab === "map" && <MapView customers={list} balances={balances} open={open} reload={load} notify={setToast} only={mapOnly} clearOnly={() => setMapOnly(null)} />}
           {tab === "calendar" && <CalendarView customers={list} payments={payments} records={records} open={open} reload={load} notify={setToast} />}
+          {MORE_PAGES.includes(tab) && tab !== "more" && (
+            <div className="sticky top-[57px] z-10 border-b border-slate-200 bg-white/95 px-2 py-1.5 backdrop-blur">
+              <button onClick={() => setTab("more")} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-semibold text-sky-700 active:bg-slate-100">‹ 더보기 <span className="font-bold text-slate-900">· {PAGE_TITLE[tab]}</span></button>
+            </div>
+          )}
+          {(tab === "activity" || tab === "debt" || tab === "recent" || tab === "regions") && <InsightView kind={tab} customers={list} payments={payments} records={records} open={open} go={go} />}
           {tab === "more" && <MoreView go={setTab} trashCount={trash.length} />}
           {tab === "payments" && <PaymentsView customers={list} payments={payments} open={open} />}
           {tab === "trash" && <TrashView trash={trash} onRestore={restoreCustomer} onPurge={purgeCustomer} notify={setToast} />}
