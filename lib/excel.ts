@@ -38,7 +38,8 @@ export function parseWorkbook(buf: Buffer): ParseResult {
     const row = idx + 2;
     if (r.every((v) => !s(v))) return;
     const id = s(g(r, "관리번호"));
-    const name = s(g(r, "고객명"));
+    // 고객명 칸에 "이름/메모" 로 같이 적힌 경우: 이름만 남기고 메모는 비고1 뒤에 붙인다
+    const { name, nameMemo } = splitName(s(g(r, "고객명")));
     if (!id) return errors.push({ row, message: "관리번호가 없습니다." });
     if (!name) return errors.push({ row, message: `관리번호 ${id}: 고객명이 없습니다.` });
     if (seen.has(id)) return errors.push({ row, message: `관리번호 ${id}가 파일 안에서 중복되었습니다.` });
@@ -58,7 +59,7 @@ export function parseWorkbook(buf: Buffer): ParseResult {
       zip: s(g(r, "우편번호")), addr1: s(g(r, "고객주소(1)")), addr2: s(g(r, "고객주소(2)")),
       tel1: phone(g(r, "연락처(1)")), tel2: phone(g(r, "연락처(2)")),
       mobile1: phone(g(r, "휴대폰(1)")), mobile2: phone(g(r, "휴대폰(2)")),
-      note1: s(g(r, "약도설명1/2")), note2: s(g(r, "약도설명2/2")),
+      note1: [s(g(r, "약도설명1/2")), nameMemo].filter(Boolean).join(" / "), note2: s(g(r, "약도설명2/2")),
       ref1: s(g(r, "참고내용1/2")), ref2: s(g(r, "참고내용2/2")),
       model: s(g(r, "모델명")), motor: s(g(r, "모터명")),
       memo: [s(g(r, "메모사항")), s(g(r, "메모장"))].filter(Boolean).join(" "),
@@ -67,6 +68,16 @@ export function parseWorkbook(buf: Buffer): ParseResult {
     });
   });
   return { customers, errors, missingHeaders };
+}
+
+/** "이름/메모", "이름//메모" -> 이름과 메모로 분리. 이름이나 메모가 비면 분리하지 않는다. */
+const MEMO_HINT = /\d|교체|요망|원함|등록|카본|세디/;
+export function splitName(raw: string): { name: string; nameMemo: string } {
+  const m = raw.match(/^([^/]+?)\s*\/+\s*(.+)$/);
+  if (!m) return { name: raw, nameMemo: "" };
+  // 교체·요청·날짜 같은 '작업 메모'일 때만 분리. 지점명·상호(산본점, 간판가게 등)는 이름의 일부로 그대로 둔다.
+  if (!MEMO_HINT.test(m[2])) return { name: raw, nameMemo: "" };
+  return { name: m[1].trim(), nameMemo: m[2].trim() };
 }
 
 /** 가져오기에서 엑셀 값으로 갱신하는 항목(= 엑셀이 원천인 항목) */

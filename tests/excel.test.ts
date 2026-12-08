@@ -34,3 +34,16 @@ it("새 필터는 추가됨", () => {
   expect(merged.filters.map((f) => f.name)).toEqual(["UF"]);
   expect(changed).toContain("필터");
 });
+
+import { splitName } from "../lib/excel";
+it("고객명 칸의 '이름/메모'를 분리", () => {
+  expect(splitName("영동식당//27년2월에카본2")).toEqual({ name: "영동식당", nameMemo: "27년2월에카본2" });
+  expect(splitName("박여진자택/27년2월카본2")).toEqual({ name: "박여진자택", nameMemo: "27년2월카본2" });
+  expect(splitName("홍길동")).toEqual({ name: "홍길동", nameMemo: "" });
+  expect(splitName("/메모만")).toEqual({ name: "/메모만", nameMemo: "" });
+  expect(splitName("이름/")).toEqual({ name: "이름/", nameMemo: "" });
+  expect(splitName("한양멸치국수/산본점")).toEqual({ name: "한양멸치국수/산본점", nameMemo: "" });
+  expect(splitName("강미옥자택/간판가게")).toEqual({ name: "강미옥자택/간판가게", nameMemo: "" });
+  expect(splitName("나승권자택//주차등록")).toEqual({ name: "나승권자택", nameMemo: "주차등록" });
+  expect(splitName("또봉이치킨/산본역점")).toEqual({ name: "또봉이치킨/산본역점", nameMemo: "" });
+});
