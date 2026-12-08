@@ -3,10 +3,10 @@ import { useMemo, useState } from "react";
 import type { Customer } from "../lib/types";
 import AddrLines from "./AddrLines";
 import AddrToggle from "./AddrToggle";
-import { dueBucket, dueLabel, dueTone, firstPhone, fullAddr, nextDue, pendingVisit, regionOf, toCSV, todayStr, won } from "../lib/utils";
+import { dueLabel, dueTone, firstPhone, fullAddr, nextDue, pendingVisit, regionOf, toCSV, todayStr, won } from "../lib/utils";
 import type { ServiceRecord } from "../lib/types";
 
-type Seg = "all" | "overdue" | "soon" | "ok";
+type Seg = string; // "all" | "overdue" | "none"(교환 정보 없음) | "YYYY-MM"(그 달 교환 예정)
 type Sort = "due" | "region" | "name" | "recent";
 
 export default function CustomersView({
@@ -25,12 +25,16 @@ export default function CustomersView({
   const [menu, setMenu] = useState(false);
 
   const rows = useMemo(() => customers.map((c) => ({ c, due: nextDue(c), rg: regionOf(c) })), [customers]);
-  const counts = useMemo(() => ({
-    all: rows.length,
-    overdue: rows.filter((r) => r.due && r.due.left < 0).length,
-    soon: rows.filter((r) => r.due && dueBucket(r.due.left) === "month").length,
-    ok: rows.filter((r) => !r.due || dueBucket(r.due.left) === "later").length,
-  }), [rows]);
+  const counts = useMemo(() => {
+    const months = new Map<string, number>();
+    rows.forEach((r) => { if (r.due && r.due.left >= 0) { const m = r.due.date.slice(0, 7); months.set(m, (months.get(m) ?? 0) + 1); } });
+    return {
+      all: rows.length,
+      overdue: rows.filter((r) => r.due && r.due.left < 0).length,
+      none: rows.filter((r) => !r.due).length,
+      months: [...months].sort((x, y) => x[0].localeCompare(y[0])),
+    };
+  }, [rows]);
   const sigunguList = useMemo(() => {
     const m = new Map<string, number>();
     rows.forEach((r) => m.set(r.rg.sigungu, (m.get(r.rg.sigungu) ?? 0) + 1));
@@ -48,8 +52,8 @@ export default function CustomersView({
     const kd = kw.replace(/\D/g, "");
     const r = rows.filter(({ c, due, rg }) => {
       if (seg === "overdue" && !(due && due.left < 0)) return false;
-      if (seg === "soon" && !(due && dueBucket(due.left) === "month")) return false;
-      if (seg === "ok" && due && dueBucket(due.left) !== "later") return false;
+      if (seg === "none" && due) return false;
+      if (/^\d{4}-\d{2}$/.test(seg) && !(due && due.left >= 0 && due.date.slice(0, 7) === seg)) return false;
       if (mgmt && c.mgmtType !== mgmt) return false;
       if (sigungu && rg.sigungu !== sigungu) return false;
       if (dong && rg.dong !== dong) return false;
@@ -72,9 +76,12 @@ export default function CustomersView({
     a.href = URL.createObjectURL(blob); a.download = `고객목록_${todayStr()}.csv`; a.click(); URL.revokeObjectURL(a.href);
   }
 
-  const segs: { k: Seg; label: string; tone: string }[] = [
-    { k: "all", label: "전체", tone: "text-slate-900" }, { k: "overdue", label: "교환 지연", tone: "text-red-600" },
-    { k: "soon", label: `${Number(todayStr().slice(5, 7))}월 (이번 달)`, tone: "text-amber-600" }, { k: "ok", label: "다음 달 이후", tone: "text-emerald-600" },
+  const thisYear = todayStr().slice(0, 4);
+  const monthLabel = (m: string) => `${m.slice(0, 4) !== thisYear ? `${m.slice(2, 4)}년 ` : ""}${Number(m.slice(5))}월`;
+  const segs: { k: Seg; label: string; n: number }[] = [
+    { k: "all", label: "전체", n: counts.all }, { k: "overdue", label: "지연", n: counts.overdue },
+    ...counts.months.map(([m, n]) => ({ k: m, label: monthLabel(m), n })),
+    ...(counts.none ? [{ k: "none", label: "교환 정보 없음", n: counts.none }] : []),
   ];
   const sel = "rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-700 focus:border-sky-500 focus:outline-none";
   let lastGroup = "";
@@ -83,10 +90,10 @@ export default function CustomersView({
     <div className="px-4 pt-3">
       <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="이름 · 전화번호 · 주소 · 관리번호 검색"
         className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200" />
-      <div className="mt-3 grid grid-cols-4 gap-2">
+      <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1">
         {segs.map((s) => (
-          <button key={s.k} onClick={() => setSeg(s.k)} className={`rounded-xl bg-white p-2.5 text-center shadow-sm ring-1 ${seg === s.k ? "ring-2 ring-sky-600" : "ring-slate-200"}`}>
-            <div className={`text-xl font-bold ${s.tone}`}>{counts[s.k]}</div><div className="text-[11px] text-slate-500 sm:text-xs">{s.label}</div>
+          <button key={s.k} onClick={() => setSeg(s.k)} className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-medium ${seg === s.k ? (s.k === "overdue" ? "bg-red-600 text-white" : "bg-sky-700 text-white") : s.k === "overdue" ? "bg-red-50 text-red-700" : "bg-slate-100 text-slate-600"}`}>
+            {s.label} <span className={seg === s.k ? "opacity-90" : "text-slate-400"}>{s.n}</span>
           </button>
         ))}
       </div>
