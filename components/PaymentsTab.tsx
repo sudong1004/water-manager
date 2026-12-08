@@ -79,9 +79,9 @@ export default function PaymentsTab({
             <li key={p.id} className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
               <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg ${p.kind === "수납" ? "bg-emerald-50" : "bg-amber-50"}`}>{p.kind === "수납" ? "💰" : "🧾"}</div>
               <div className="min-w-0 flex-1">
-                <div className="flex items-baseline gap-2">
-                  <span className={`font-bold ${p.kind === "수납" ? "text-emerald-600" : "text-amber-700"}`}>{p.kind === "수납" ? "+" : ""}{won(p.amount)}</span>
-                  <span className="text-[13px] text-slate-500">{p.kind} · {p.method}</span>
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <span className={`whitespace-nowrap font-bold ${p.kind === "수납" ? "text-emerald-600" : "text-amber-700"}`}>{p.kind === "수납" ? "+" : ""}{won(p.amount)}</span>
+                  <span className="whitespace-nowrap text-[13px] text-slate-500">{p.kind} · {p.method}</span>
                 </div>
                 <div className="truncate text-[13px] text-slate-400">{p.date}{p.memo && ` · ${p.memo}`}</div>
               </div>

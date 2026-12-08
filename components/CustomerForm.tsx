@@ -50,7 +50,7 @@ export default function CustomerForm({
       <div className="flex-1 space-y-4 overflow-y-auto bg-slate-100 p-4">
         <Section title="기본 정보">
           <Field label="관리번호 (비우면 자동)">{text("id", { inputMode: "numeric", placeholder: "자동 부여" })}</Field>
-          <Field label="등록일자">{text("regDate", { type: "date" })}</Field>
+          <Field label="등록일자" className="col-span-2 min-[440px]:col-span-1">{text("regDate", { type: "date" })}</Field>
           <Field label="고객명 *" className="col-span-2">{text("name", { placeholder: "예) 홍길동자택", required: true })}</Field>
           <Field label="고객정보 (가족/담당자)">{text("contactPerson")}</Field>
           <Field label="담당자">{text("manager")}</Field>
@@ -59,10 +59,10 @@ export default function CustomerForm({
         </Section>
 
         <Section title="연락처 · 주소">
-          <Field label="휴대폰 1">{text("mobile1", { type: "tel", placeholder: "010-0000-0000" })}</Field>
-          <Field label="휴대폰 2">{text("mobile2", { type: "tel" })}</Field>
-          <Field label="연락처 1">{text("tel1", { type: "tel" })}</Field>
-          <Field label="연락처 2">{text("tel2", { type: "tel" })}</Field>
+          <Field label="휴대폰 1" className="col-span-2 min-[440px]:col-span-1">{text("mobile1", { type: "tel", placeholder: "010-0000-0000" })}</Field>
+          <Field label="휴대폰 2" className="col-span-2 min-[440px]:col-span-1">{text("mobile2", { type: "tel" })}</Field>
+          <Field label="연락처 1" className="col-span-2 min-[440px]:col-span-1">{text("tel1", { type: "tel" })}</Field>
+          <Field label="연락처 2" className="col-span-2 min-[440px]:col-span-1">{text("tel2", { type: "tel" })}</Field>
           <Field label="우편번호">{text("zip")}</Field>
           <Field label="전자메일">{text("email", { type: "email" })}</Field>
           <Field label="주소 1" className="col-span-2">{text("addr1", { placeholder: "경기 군포시 금정동" })}</Field>
@@ -103,8 +103,8 @@ export default function CustomerForm({
                   <Field label="교환주기(일)">
                     <input className={inputCls} type="number" inputMode="numeric" value={f.cycleDays} onChange={(e) => setFilter(i, { cycleDays: Number(e.target.value) || 0 })} />
                   </Field>
-                  <Field label="최근 교환일"><input className={inputCls} type="date" value={f.lastChange} onChange={(e) => setFilter(i, { lastChange: e.target.value })} /></Field>
-                  <Field label="교환 예정일 지정 (선택)"><input className={inputCls} type="date" value={f.nextDate ?? ""} onChange={(e) => setFilter(i, { nextDate: e.target.value || undefined })} /></Field>
+                  <Field label="최근 교환일" className="col-span-2 min-[440px]:col-span-1"><input className={inputCls} type="date" value={f.lastChange} onChange={(e) => setFilter(i, { lastChange: e.target.value })} /></Field>
+                  <Field label="교환 예정일 지정 (선택)" className="col-span-2 min-[440px]:col-span-1"><input className={inputCls} type="date" value={f.nextDate ?? ""} onChange={(e) => setFilter(i, { nextDate: e.target.value || undefined })} /></Field>
                   <div className="flex items-end justify-between gap-2 pb-1">
                     <div className="text-xs text-slate-500">
                       <div>교환예정</div>

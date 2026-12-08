@@ -73,7 +73,7 @@ function ActivityFeed({ customers, payments, records, open }: { customers: Custo
         {types.map((t) => chip(t, `${TYPE_ICON[t]} ${t} ${counts.get(t)}`))}
       </div>
       <div className="mb-2 grid grid-cols-[1fr_auto] gap-2">
-        <input value={q} onChange={(e) => { setQ(e.target.value); reset(); }} type="search" placeholder="고객명 · 내용 검색"
+        <input value={q} onChange={(e) => { setQ(e.target.value); reset(); }} type="search" placeholder="이름 · 내용"
           className="min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:outline-none" />
         <select value={period} onChange={(e) => { setPeriod(e.target.value as typeof period); reset(); }}
           className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-700 focus:border-sky-500 focus:outline-none">

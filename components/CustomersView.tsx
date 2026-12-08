@@ -98,7 +98,7 @@ export default function CustomersView({
   return (
     <div className="px-4 pt-3">
       <div className="flex gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="이름 · 전화 · 주소 · 번호 검색"
+        <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="이름 · 전화 · 주소 · 번호"
           className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200" />
         <button onClick={() => setFsheet(true)} className={`shrink-0 rounded-xl px-4 text-sm font-bold ${filterCount ? "bg-sky-100 text-sky-800 ring-1 ring-sky-300" : "bg-white text-slate-600 ring-1 ring-slate-300"}`}>
           필터{filterCount ? ` ${filterCount}` : ""}
