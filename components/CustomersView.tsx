@@ -9,6 +9,13 @@ import type { ServiceRecord } from "../lib/types";
 type Seg = string; // "all" | "overdue" | "none"(교환 정보 없음) | "YYYY-MM"(그 달 교환 예정)
 type Sort = "due" | "region" | "name" | "recent";
 
+const PhoneIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.5.56 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11 11 0 00.56 3.5 1 1 0 01-.25 1z" /></svg>
+);
+const Chevron = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+);
+
 export default function CustomersView({
   customers, balances, records, initialSeg, open, onImport, onNew, trashCount, onTrash,
 }: {
@@ -23,6 +30,7 @@ export default function CustomersView({
   const [debtOnly, setDebtOnly] = useState(false);
   const [sort, setSort] = useState<Sort>("due");
   const [menu, setMenu] = useState(false);
+  const [fsheet, setFsheet] = useState(false); // 필터 창 (관리방법 · 미수금만 · 주소 표기)
 
   const rows = useMemo(() => customers.map((c) => ({ c, due: nextDue(c), rg: regionOf(c) })), [customers]);
   const counts = useMemo(() => {
@@ -85,11 +93,17 @@ export default function CustomersView({
   ];
   const sel = "rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-700 focus:border-sky-500 focus:outline-none";
   let lastGroup = "";
+  const filterCount = (mgmt ? 1 : 0) + (debtOnly ? 1 : 0);
 
   return (
     <div className="px-4 pt-3">
-      <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="이름 · 전화번호 · 주소 · 관리번호 검색"
-        className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200" />
+      <div className="flex gap-2">
+        <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="이름 · 전화 · 주소 · 번호 검색"
+          className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200" />
+        <button onClick={() => setFsheet(true)} className={`shrink-0 rounded-xl px-4 text-sm font-bold ${filterCount ? "bg-sky-100 text-sky-800 ring-1 ring-sky-300" : "bg-white text-slate-600 ring-1 ring-slate-300"}`}>
+          필터{filterCount ? ` ${filterCount}` : ""}
+        </button>
+      </div>
       <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1">
         {segs.map((s) => (
           <button key={s.k} onClick={() => setSeg(s.k)} className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-medium ${seg === s.k ? (s.k === "overdue" ? "bg-red-600 text-white" : "bg-sky-700 text-white") : s.k === "overdue" ? "bg-red-50 text-red-700" : "bg-slate-100 text-slate-600"}`}>
@@ -112,11 +126,6 @@ export default function CustomersView({
         <select className={sel} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
           <option value="due">교환 임박순</option><option value="region">지역순</option><option value="recent">최근 등록순</option><option value="name">이름순</option>
         </select>
-        <select className={sel} value={mgmt} onChange={(e) => setMgmt(e.target.value)}>
-          <option value="">관리방법 전체</option>{mgmtOptions.map((m) => <option key={m}>{m}</option>)}
-        </select>
-        <AddrToggle />
-        <button onClick={() => setDebtOnly(!debtOnly)} className={`rounded-lg border px-3 py-2 text-sm font-medium ${debtOnly ? "border-red-300 bg-red-50 text-red-700" : "border-slate-300 bg-white text-slate-600"}`}>미수금만</button>
         <span className="ml-auto flex items-center gap-2 text-sm text-slate-500">{shown.length}명
           <span className="relative">
             <button onClick={() => setMenu(!menu)} aria-label="더보기" className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-600 active:bg-slate-50">⋯</button>
@@ -137,7 +146,7 @@ export default function CustomersView({
       {shown.length === 0 ? (
         <p className="py-20 text-center text-slate-400">{customers.length === 0 ? "등록된 고객이 없습니다." : "검색 결과가 없습니다."}</p>
       ) : (
-        <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map(({ c, due, rg }) => {
             const group = sort === "region" ? `${rg.sigungu} ${rg.dong}`.trim() : "";
             const header = group && group !== lastGroup ? group : "";
@@ -147,31 +156,51 @@ export default function CustomersView({
             return (
               <li key={c.id} className="contents">
                 {header && <div className="col-span-full -mb-1 mt-1 text-sm font-bold text-sky-800">📍 {header}</div>}
-                <button onClick={() => open(c.id)} className="block w-full rounded-xl bg-white p-4 text-left shadow-sm ring-1 ring-slate-200 transition active:scale-[0.99] active:bg-slate-50">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="truncate text-base font-semibold">{c.name}{c.contactPerson && <span className="ml-1.5 text-sm font-normal text-slate-500">({c.contactPerson})</span>}</div>
-                      <div className="mt-0.5 text-[13px] text-slate-400">No.{c.id} · {c.mgmtType || "-"} · 등록 {c.regDate}</div>
+                <div className="relative rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition active:bg-slate-50">
+                  <button onClick={() => open(c.id)} className="block w-full p-4 pr-[4.5rem] text-left">
+                    <div className="flex items-center gap-2">
+                      <span className="truncate text-base font-semibold">{c.name}{c.contactPerson && <span className="ml-1.5 text-sm font-normal text-slate-500">({c.contactPerson})</span>}</span>
+                      {due && <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${dueTone(due.left)}`}>{dueLabel(due.left)}</span>}
                     </div>
-                    {due && <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${dueTone(due.left)}`}>{dueLabel(due.left)}</span>}
-                  </div>
-                  <div className="mt-2 line-clamp-2 text-sm text-slate-600"><AddrLines c={c} /></div>
-                  <div className="mt-2 flex items-center justify-between text-sm">
-                    <span className="font-medium text-sky-700">{firstPhone(c) || "연락처 없음"}</span>
-                    {due && <span className="text-[13px] text-slate-500">{due.filter.name} · {due.date}</span>}
-                  </div>
-                  {(bal > 0 || visit) && (
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {bal > 0 && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">미수 {won(bal)}</span>}
-                      {visit && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-700">방문 {visit}</span>}
+                    <div className="mt-1 text-[13px] leading-snug text-slate-700"><AddrLines c={c} /></div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[13px]">
+                      <span className="font-semibold text-sky-700">{firstPhone(c) || "연락처 없음"}</span>
+                      {due && <span className="text-slate-500">· {due.filter.name} {due.date.slice(5).replace("-", "/")}</span>}
                     </div>
+                    <div className="mt-1 text-xs text-slate-500">No.{c.id} · {c.mgmtType || "-"}{c.monthlyFee > 0 ? ` · 월 ${won(c.monthlyFee)}` : ""} · 등록 {c.regDate.slice(5).replace("-", "/")}</div>
+                    {(bal > 0 || visit) && (
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {bal > 0 && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">미수 {won(bal)}</span>}
+                        {visit && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-700">방문 {visit}</span>}
+                      </div>
+                    )}
+                    {c.note1 && <div className="mt-2 truncate border-l-[3px] border-slate-200 pl-2 text-xs text-slate-500">{c.note1}</div>}
+                  </button>
+                  {firstPhone(c) && (
+                    <a href={`tel:${firstPhone(c).replace(/[^\d+]/g, "")}`} aria-label={`${c.name} 전화`} className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-sky-100 text-sky-700 active:bg-sky-200"><PhoneIcon /></a>
                   )}
-                  {c.note1 && <div className="mt-2 truncate rounded-md bg-slate-50 px-2 py-1 text-xs text-slate-500">{c.note1}</div>}
-                </button>
+                </div>
               </li>
             );
           })}
         </ul>
+      )}
+      {fsheet && (
+        <div className="fixed inset-0 z-40 flex items-end bg-slate-900/40" onClick={() => setFsheet(false)}>
+          <div className="mx-auto w-full max-w-md space-y-4 rounded-t-2xl bg-white px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto h-1 w-10 rounded-full bg-slate-200" />
+            <div className="flex items-center justify-between"><h3 className="text-base font-bold">필터</h3>
+              <button onClick={() => { setMgmt(""); setDebtOnly(false); }} className="text-sm font-semibold text-sky-700">모두 지우기</button></div>
+            <label className="block"><span className="mb-1 block text-xs font-semibold text-slate-500">관리방법</span>
+              <select className={sel + " w-full"} value={mgmt} onChange={(e) => setMgmt(e.target.value)}>
+                <option value="">관리방법 전체</option>{mgmtOptions.map((m) => <option key={m}>{m}</option>)}
+              </select></label>
+            <div className="flex items-center justify-between"><span className="text-sm font-semibold">미수금 있는 고객만</span>
+              <button onClick={() => setDebtOnly(!debtOnly)} role="switch" aria-checked={debtOnly} className={`h-7 w-12 rounded-full p-0.5 transition ${debtOnly ? "bg-sky-700" : "bg-slate-300"}`}><span className={`block h-6 w-6 rounded-full bg-white shadow transition ${debtOnly ? "translate-x-5" : ""}`} /></button></div>
+            <div><span className="mb-1 block text-xs font-semibold text-slate-500">주소 표기</span><AddrToggle /></div>
+            <button onClick={() => setFsheet(false)} className="w-full rounded-xl bg-sky-700 py-3 font-semibold text-white active:bg-sky-800">{shown.length}명 보기</button>
+          </div>
+        </div>
       )}
       <button onClick={onNew} aria-label="신규 고객 등록"
         className="fixed bottom-[6.5rem] right-4 z-10 flex h-14 items-center gap-1.5 rounded-full bg-sky-700 px-5 text-base font-semibold text-white shadow-lg shadow-sky-900/30 active:bg-sky-800 sm:bottom-8 sm:right-8">

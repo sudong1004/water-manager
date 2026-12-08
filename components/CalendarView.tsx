@@ -63,6 +63,7 @@ export default function CalendarView({
   const [types, setTypes] = useState<string[]>(ALL_TYPES);
   const [onlyNew, setOnlyNew] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false); // 기간별 업무 내역은 평소에 접어 둔다
   const range = useMemo(
     () => items.filter((it) => it.date >= from && it.date <= to && types.includes(it.type) && (!onlyNew || !it.entered)).sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name, "ko")),
     [items, from, to, types, onlyNew],
@@ -176,7 +177,10 @@ export default function CalendarView({
           {cells.map((d, i) => {
             if (!d) return <div key={i} />;
             const done = new Set((doneBy.get(d) ?? []).map((i) => i.customerId)).size; // 건수가 아니라 방문한 집 수
-            const plan = plannedBy.get(d)?.length ?? 0;
+            const plans = plannedBy.get(d) ?? [];
+            const hasVisit = plans.some((p) => p.text === "방문 예정");
+            const hasDue = plans.some((p) => p.text !== "방문 예정");
+            const isLate = hasDue && d < today; // 이미 지난 교환 예정 = 지연
             const isSel = d === sel;
             return (
               <button key={d} data-day={d} onClick={() => setSel(d)}
@@ -184,13 +188,14 @@ export default function CalendarView({
                 <span>{Number(d.slice(8))}</span>
                 <span className="mt-0.5 flex items-center gap-0.5 text-[10px] font-bold leading-none">
                   {done > 0 && <span className={`rounded-full px-1 py-0.5 ${isSel ? "bg-white text-sky-700" : "bg-sky-100 text-sky-700"}`}>{done}</span>}
-                  {plan > 0 && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? "bg-amber-200" : "bg-amber-500"}`} />}
+                  {hasDue && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? "bg-white/90" : isLate ? "bg-red-500" : "bg-amber-500"}`} />}
+                  {hasVisit && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? "bg-white/90" : "bg-blue-600"}`} />}
                 </span>
               </button>
             );
           })}
         </div>
-        <p className="mt-2 text-xs text-slate-400"><span className="rounded-full bg-sky-100 px-1.5 font-bold text-sky-700">N</span> 한 일(고객 수) · <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-500" /> 예정(필터 교환·방문)</p>
+        <p className="mt-2 text-xs text-slate-400"><span className="rounded-full bg-sky-100 px-1.5 font-bold text-sky-700">N</span> 한 일(고객 수) · <span className="inline-block h-1.5 w-1.5 rounded-full bg-red-500" /> 지연 · <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-500" /> 교환 예정 · <span className="inline-block h-1.5 w-1.5 rounded-full bg-blue-600" /> 방문 예정</p>
       </section>
 
       {/* 선택한 날 */}
@@ -230,8 +235,14 @@ export default function CalendarView({
 
       {/* 기간 보고서 */}
       <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-        <h3 className="text-sm font-bold text-sky-800">📄 기간별 업무 내역 · 문서로 저장</h3>
-        <p className="mt-0.5 text-xs text-slate-500">기간을 정해 내가 한 일을 엑셀·인쇄(PDF)로 뽑아 PC 프로그램에 입력할 때 쓰세요.</p>
+        <button onClick={() => setReportOpen(!reportOpen)} aria-expanded={reportOpen} className="flex w-full items-center justify-between gap-3 text-left">
+          <span className="min-w-0">
+            <span className="block text-sm font-bold text-sky-800">📄 기간별 업무 내역 · 문서로 저장</span>
+            <span className="mt-0.5 block text-xs text-slate-500">기간을 정해 내가 한 일을 엑셀·인쇄(PDF)로 뽑아 PC 프로그램에 입력할 때 쓰세요.</span>
+          </span>
+          <span className="shrink-0 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{reportOpen ? "접기" : "펼치기"}</span>
+        </button>
+        {reportOpen && (<>
         <div className="mt-3 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
           <label className="block"><span className="mb-1 block text-xs text-slate-500">시작일</span><input type="date" className={inp + " w-full"} value={from} max={to} onChange={(e) => setFrom(e.target.value)} /></label>
           <label className="block"><span className="mb-1 block text-xs text-slate-500">종료일</span><input type="date" className={inp + " w-full"} value={to} min={from} onChange={(e) => setTo(e.target.value)} /></label>
@@ -280,6 +291,7 @@ export default function CalendarView({
             {groups.length > 120 && <p className="text-center text-xs text-slate-400">미리보기는 120곳까지 · 엑셀·인쇄에는 전체 {groups.length}곳이 포함됩니다.</p>}
           </div>
         )}
+        </>)}
       </section>
     </div>
   );
