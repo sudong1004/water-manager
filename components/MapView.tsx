@@ -4,7 +4,7 @@ import type { Customer } from "../lib/types";
 import { api } from "../lib/api";
 import AddrLines from "./AddrLines";
 import AddrToggle from "./AddrToggle";
-import { dueLabel, dueTone, fullAddr, firstPhone, hasCoord, mapAddress, nextDue, regionOf, won } from "../lib/utils";
+import { dueBucket, dueLabel, dueTone, fullAddr, firstPhone, hasCoord, mapAddress, nextDue, regionOf, won } from "../lib/utils";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare global { interface Window { kakao?: any } }
@@ -69,7 +69,7 @@ type Seg = "all" | "overdue" | "soon" | "debt";
 
 function pinColor(c: Customer, debt: boolean) {
   const d = nextDue(c);
-  const bg = !d ? "bg-slate-400" : d.left < 0 ? "bg-red-600" : d.left <= 14 ? "bg-amber-500" : "bg-emerald-600";
+  const bg = !d ? "bg-slate-400" : dueBucket(d.left) === "overdue" ? "bg-red-600" : dueBucket(d.left) === "month" ? "bg-amber-500" : "bg-emerald-600";
   return { bg, debt };
 }
 
@@ -154,7 +154,7 @@ export default function MapView({
     if (sigungu && regionOf(c).sigungu !== sigungu) return false;
     const d = nextDue(c);
     if (seg === "overdue" && !(d && d.left < 0)) return false;
-    if (seg === "soon" && !(d && d.left >= 0 && d.left <= 14)) return false;
+    if (seg === "soon" && !(d && dueBucket(d.left) === "month")) return false;
     if (seg === "debt" && !(balances.get(c.id) ?? 0)) return false;
     return true;
   }), [customers, seg, sigungu, balances]);
@@ -270,7 +270,7 @@ export default function MapView({
   return (
     <div className="px-4 pt-3">
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
-        {chip("all", "전체")}{chip("overdue", "🔴 교환 지연")}{chip("soon", "🟠 14일 내")}{chip("debt", "₩ 미수금")}
+        {chip("all", "전체")}{chip("overdue", "🔴 교환 지연")}{chip("soon", "🟠 이번 달")}{chip("debt", "₩ 미수금")}
         <AddrToggle />
         <select value={sigungu} onChange={(e) => setSigungu(e.target.value)} className="shrink-0 rounded-full border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700">
           <option value="">지역 전체</option>{sigunguList.map((r) => <option key={r}>{r}</option>)}

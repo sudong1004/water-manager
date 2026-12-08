@@ -33,8 +33,17 @@ export function nextDue(c: Customer): Due | null {
 }
 
 export const dueLabel = (left: number) => (left < 0 ? `${-left}일 지연` : left === 0 ? "오늘" : `D-${left}`);
-export const dueTone = (left: number) =>
-  left < 0 ? "bg-red-100 text-red-700" : left <= 14 ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-700";
+/** 달 단위 분류: 지연 / 이번 달 / 그 이후 (left = 오늘부터 예정일까지 남은 일수) */
+export type DueBucket = "overdue" | "month" | "later";
+export const dueBucket = (left: number): DueBucket => {
+  if (left < 0) return "overdue";
+  const t = todayStr();
+  return addDays(t, left).slice(0, 7) === t.slice(0, 7) ? "month" : "later";
+};
+export const dueTone = (left: number) => {
+  const b = dueBucket(left);
+  return b === "overdue" ? "bg-red-100 text-red-700" : b === "month" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-700";
+};
 
 export const cycleLabel = (days: number) =>
   days % 365 === 0 ? `${days / 365}년` : days >= 100 && days < 365 ? `약 ${Math.round(days / 30.4)}개월 (${days}일)` : days >= 365 ? `약 ${(days / 365).toFixed(1)}년 (${days}일)` : `${days}일`;

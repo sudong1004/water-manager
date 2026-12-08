@@ -49,3 +49,10 @@ describe("pendingVisit (방문 예정)", () => {
     expect(pendingVisit(rs)).toBe("2026-10-28");
   });
 });
+
+import { dueBucket } from "../lib/utils";
+it("달 단위 분류: 지난 날은 지연, 오늘은 이번 달, 멀면 다음 달 이후", () => {
+  expect(dueBucket(-1)).toBe("overdue");
+  expect(dueBucket(0)).toBe("month");
+  expect(dueBucket(40)).toBe("later");
+});

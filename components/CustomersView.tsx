@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import type { Customer } from "../lib/types";
 import AddrLines from "./AddrLines";
 import AddrToggle from "./AddrToggle";
-import { dueLabel, dueTone, firstPhone, fullAddr, nextDue, pendingVisit, regionOf, toCSV, todayStr, won } from "../lib/utils";
+import { dueBucket, dueLabel, dueTone, firstPhone, fullAddr, nextDue, pendingVisit, regionOf, toCSV, todayStr, won } from "../lib/utils";
 import type { ServiceRecord } from "../lib/types";
 
 type Seg = "all" | "overdue" | "soon" | "ok";
@@ -28,8 +28,8 @@ export default function CustomersView({
   const counts = useMemo(() => ({
     all: rows.length,
     overdue: rows.filter((r) => r.due && r.due.left < 0).length,
-    soon: rows.filter((r) => r.due && r.due.left >= 0 && r.due.left <= 14).length,
-    ok: rows.filter((r) => !r.due || r.due.left > 14).length,
+    soon: rows.filter((r) => r.due && dueBucket(r.due.left) === "month").length,
+    ok: rows.filter((r) => !r.due || dueBucket(r.due.left) === "later").length,
   }), [rows]);
   const sigunguList = useMemo(() => {
     const m = new Map<string, number>();
@@ -48,8 +48,8 @@ export default function CustomersView({
     const kd = kw.replace(/\D/g, "");
     const r = rows.filter(({ c, due, rg }) => {
       if (seg === "overdue" && !(due && due.left < 0)) return false;
-      if (seg === "soon" && !(due && due.left >= 0 && due.left <= 14)) return false;
-      if (seg === "ok" && due && due.left <= 14) return false;
+      if (seg === "soon" && !(due && dueBucket(due.left) === "month")) return false;
+      if (seg === "ok" && due && dueBucket(due.left) !== "later") return false;
       if (mgmt && c.mgmtType !== mgmt) return false;
       if (sigungu && rg.sigungu !== sigungu) return false;
       if (dong && rg.dong !== dong) return false;
@@ -74,7 +74,7 @@ export default function CustomersView({
 
   const segs: { k: Seg; label: string; tone: string }[] = [
     { k: "all", label: "전체", tone: "text-slate-900" }, { k: "overdue", label: "교환 지연", tone: "text-red-600" },
-    { k: "soon", label: "14일 내", tone: "text-amber-600" }, { k: "ok", label: "정상", tone: "text-emerald-600" },
+    { k: "soon", label: `${Number(todayStr().slice(5, 7))}월 (이번 달)`, tone: "text-amber-600" }, { k: "ok", label: "다음 달 이후", tone: "text-emerald-600" },
   ];
   const sel = "rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-700 focus:border-sky-500 focus:outline-none";
   let lastGroup = "";
