@@ -124,7 +124,6 @@ export default function DashboardView({
 }) {
   const month = thisMonth();
   const [more, setMore] = useState(false);
-  const showPlan = () => { document.getElementById("month-plan")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const byCust = (id: string) => customers.find((c) => c.id === id);
 
   const due = customers.map((c) => ({ c, d: nextDue(c) })).filter((x) => x.d) as { c: Customer; d: NonNullable<ReturnType<typeof nextDue>> }[];
@@ -162,9 +161,7 @@ export default function DashboardView({
 
   return (
     <div className="space-y-4 px-4 pt-4">
-      <div className="grid grid-cols-3 gap-2">
-        <Stat label={`${Number(month.slice(5))}월 교환 대상`} value={curItems.length} tone="text-sky-700"
-          sub={overdue ? <span className="font-semibold text-red-600">지연 {overdue}</span> : <span className="text-slate-400">지연 없음</span>} onClick={showPlan} />
+      <div className="grid grid-cols-2 gap-2">
         <Stat label="방문 예정" value={visits.length} tone="text-emerald-700" />
         <Stat label="전체 고객" value={customers.length} sub={<span className="text-slate-400">이번 달 신규 {newThisMonth}</span>} onClick={() => go("customers")} />
       </div>
