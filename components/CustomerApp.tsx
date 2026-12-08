@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Customer, Payment, ServiceRecord } from "../lib/types";
-import { balanceOf, emptyCustomer, pendingVisitRecord, todayStr } from "../lib/utils";
+import type { CallLog, Customer, Payment, ServiceRecord } from "../lib/types";
+import { balanceOf, emptyCustomer, pendingVisitRecord, thisMonth, todayStr } from "../lib/utils";
+import { nextCallLog } from "../lib/calls";
 import { api } from "../lib/api";
 import { USE_SUPABASE } from "../lib/supabase/env";
 import { browserClient } from "../lib/supabase/client";
@@ -15,8 +16,10 @@ import MapView from "./MapView";
 import CalendarView from "./CalendarView";
 import CheckView from "./CheckView";
 import TrashView from "./TrashView";
+import MoreView from "./MoreView";
 
-type Tab = "home" | "customers" | "map" | "calendar" | "payments" | "import" | "check" | "trash";
+type Tab = "home" | "customers" | "map" | "calendar" | "more" | "payments" | "import" | "check" | "trash";
+const MORE_PAGES: Tab[] = ["more", "payments", "import", "check", "trash"]; // 더보기 아래 화면들
 type Mode = { type: "view"; id: string } | { type: "edit"; id: string } | { type: "new" } | null;
 
 const TABS: { k: Tab; icon: string; label: string }[] = [
@@ -24,7 +27,7 @@ const TABS: { k: Tab; icon: string; label: string }[] = [
   { k: "customers", icon: "👥", label: "고객" },
   { k: "map", icon: "🗺", label: "지도" },
   { k: "calendar", icon: "📅", label: "달력" },
-  { k: "payments", icon: "💰", label: "수납" },
+  { k: "more", icon: "⋯", label: "더보기" },
 ];
 
 export default function CustomerApp() {
@@ -36,6 +39,7 @@ export default function CustomerApp() {
   const [records, setRecords] = useState<ServiceRecord[]>([]);
   const [tab, setTab] = useState<Tab>("home");
   const [seg, setSeg] = useState<"all" | "overdue">("all");
+  const [mapOnly, setMapOnly] = useState<string[] | null>(null);
   const [segKey, setSegKey] = useState(0);
   const [mode, setMode] = useState<Mode>(null);
   const [toast, setToastRaw] = useState("");
@@ -192,6 +196,19 @@ export default function CustomerApp() {
       setToast(act.type === "done" ? "방문 예정을 완료 처리했습니다." : "방문 예정을 취소했습니다.");
     } catch (e) { setToast((e as Error).message); await load().catch(() => {}); } finally { setVisitBusy(false); }
   }
+  /** 전화 결과 기록: 이번 달 연락 상태를 고객에 저장하고, 연락됨이면 방문 예정(방문예약 이력)도 함께 등록 */
+  async function saveCall(c: Customer, status: CallLog["status"], note: string, visit?: string) {
+    const today = todayStr();
+    try {
+      const next: Customer = await api(`/api/customers/${encodeURIComponent(c.id)}`, { method: "PUT", body: JSON.stringify({ ...c, callLog: nextCallLog(c, thisMonth(), status, note, today, visit) }) });
+      setCustomers((l) => (l ?? []).map((x) => (x.id === next.id ? next : x)));
+      if (status === "연락됨" && visit) {
+        const rec: ServiceRecord = await api("/api/records", { method: "POST", body: JSON.stringify({ customerId: c.id, date: today, type: "방문예약", content: note.trim() ? `전화 연락됨 · ${note.trim()}` : "전화 연락됨", nextVisit: visit }) });
+        setRecords((l) => [rec, ...l]);
+      }
+      setToast(status === "연락됨" ? `${c.name} 연락됨 · ${visit?.slice(5).replace("-", "/")} 방문 예정` : status === "부재중" ? `${c.name} 부재중으로 기록` : `${c.name} 보류`);
+    } catch (e) { setToast((e as Error).message); await load().catch(() => {}); throw e; }
+  }
   /** 특이사항 메모: 메모사항 맨 아래에 "[MM-DD] 내용" 한 줄 추가 */
   async function addMemo(c: Customer, text: string, date = todayStr()) {
     const line = `[${date.slice(5)}] ${text.trim()}`;
@@ -231,12 +248,11 @@ export default function CustomerApp() {
           <h1 className="min-w-0 truncate text-base font-bold text-sky-800 sm:text-lg">💧 정수기 고객관리</h1>
           <nav className="hidden gap-1 sm:flex">
             {TABS.map((t) => (
-              <button key={t.k} onClick={() => setTab(t.k)} className={`rounded-lg px-4 py-2 text-sm font-semibold ${(tab === "import" ? "customers" : tab) === t.k ? "bg-sky-700 text-white" : "text-slate-600 hover:bg-slate-100"}`}>{t.icon} {t.label}</button>
+              <button key={t.k} onClick={() => { if (t.k === "map") setMapOnly(null); setTab(t.k); }} className={`rounded-lg px-4 py-2 text-sm font-semibold ${(MORE_PAGES.includes(tab) ? "more" : tab) === t.k ? "bg-sky-700 text-white" : "text-slate-600 hover:bg-slate-100"}`}>{t.icon} {t.label}</button>
             ))}
           </nav>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button onClick={refresh} disabled={refreshing} title="새로고침" aria-label="새로고침" className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-600 active:bg-slate-50 disabled:opacity-50"><span className={refreshing ? "inline-block animate-spin" : ""}>🔄</span></button>
-            <button onClick={() => setTab("check")} title="데이터 점검" className={`whitespace-nowrap rounded-lg border px-2.5 py-2 text-sm font-medium active:bg-slate-50 ${tab === "check" ? "border-sky-500 bg-sky-50 text-sky-700" : "border-slate-300 text-slate-600"}`}>🔍 점검</button>
             {USE_SUPABASE && (
               <button onClick={logout} title={email} className="whitespace-nowrap rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-medium text-slate-600 active:bg-slate-50">로그아웃</button>
             )}
@@ -253,10 +269,11 @@ export default function CustomerApp() {
         ) : <p className="py-24 text-center text-slate-400">불러오는 중…</p>
       ) : (
         <main>
-          {tab === "home" && <DashboardView customers={list} payments={payments} records={records} open={open} go={go} onVisit={visitAction} />}
+          {tab === "home" && <DashboardView customers={list} payments={payments} records={records} open={open} go={go} onVisit={visitAction} onCall={saveCall} onMap={(ids) => { setMapOnly(ids); setTab("map"); }} />}
           {tab === "customers" && <CustomersView key={segKey} customers={list} balances={balances} records={records} initialSeg={seg} open={open} trashCount={trash.length} onTrash={() => setTab("trash")} onImport={() => setTab("import")} onNew={() => setMode({ type: "new" })} />}
-          {tab === "map" && <MapView customers={list} balances={balances} open={open} reload={load} notify={setToast} />}
+          {tab === "map" && <MapView customers={list} balances={balances} open={open} reload={load} notify={setToast} only={mapOnly} clearOnly={() => setMapOnly(null)} />}
           {tab === "calendar" && <CalendarView customers={list} payments={payments} records={records} open={open} reload={load} notify={setToast} />}
+          {tab === "more" && <MoreView go={setTab} trashCount={trash.length} />}
           {tab === "payments" && <PaymentsView customers={list} payments={payments} open={open} />}
           {tab === "trash" && <TrashView trash={trash} onRestore={restoreCustomer} onPurge={purgeCustomer} notify={setToast} />}
           {tab === "check" && <CheckView customers={list} records={records} open={open} reload={load} notify={setToast} />}
@@ -267,7 +284,7 @@ export default function CustomerApp() {
       {/* 모바일 하단 메뉴 */}
       <nav className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto grid max-w-md grid-cols-5 gap-1 rounded-[28px] bg-white/95 p-1.5 shadow-[0_10px_30px_rgba(15,23,42,0.18)] ring-1 ring-slate-200 backdrop-blur sm:hidden">
         {TABS.map((t) => (
-          <button key={t.k} onClick={() => setTab(t.k)} className={`flex flex-col items-center gap-0.5 rounded-[22px] py-2 text-[11px] font-semibold transition-colors ${(tab === "import" ? "customers" : tab) === t.k ? "bg-sky-100 text-sky-800" : "text-slate-400 active:bg-slate-100"}`}>
+          <button key={t.k} onClick={() => { if (t.k === "map") setMapOnly(null); setTab(t.k); }} className={`flex flex-col items-center gap-0.5 rounded-[22px] py-2 text-[11px] font-semibold transition-colors ${(MORE_PAGES.includes(tab) ? "more" : tab) === t.k ? "bg-sky-100 text-sky-800" : "text-slate-400 active:bg-slate-100"}`}>
             <span className="text-xl leading-none">{t.icon}</span>{t.label}
           </button>
         ))}

@@ -42,6 +42,17 @@ export type Customer = {
   lng?: number;
   geoAddr?: string;
   roadAddr?: string; // 카카오가 변환해 준 도로명 주소 (찾지 못하면 빈 문자열)
+  callLog?: CallLog; // 이번 달 전화 연락 결과 (달이 바뀌면 자동으로 "미연락"으로 취급)
+};
+
+/** 전화 돌리기 기록: 달(month)별로 한 건만 유지한다 */
+export type CallLog = {
+  month: string; // YYYY-MM
+  status: "연락됨" | "부재중" | "보류";
+  tries: number; // 부재중으로 남긴 횟수
+  note: string; // 한 줄 메모
+  at: string; // 마지막 기록일 YYYY-MM-DD
+  visit?: string; // 연락됨일 때 정한 방문일
 };
 
 export type Payment = {

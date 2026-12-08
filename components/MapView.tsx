@@ -74,10 +74,11 @@ function pinColor(c: Customer, debt: boolean) {
 }
 
 export default function MapView({
-  customers, balances, open, reload, notify,
+  customers, balances, open, reload, notify, only, clearOnly,
 }: {
   customers: Customer[]; balances: Map<string, number>; open: (id: string) => void;
   reload: () => Promise<void>; notify: (m: string) => void;
+  only?: string[] | null; clearOnly?: () => void; // 홈에서 "연락된 곳 지도로 보기"로 넘어올 때 그 고객만 표시
 }) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
@@ -149,15 +150,17 @@ export default function MapView({
 
   // 필터
   const sigunguList = useMemo(() => Array.from(new Set(customers.map((c) => regionOf(c).sigungu))).sort((a, b) => a.localeCompare(b, "ko")), [customers]);
+  const onlySet = useMemo(() => (only ? new Set(only) : null), [only]);
   const shown = useMemo(() => customers.filter((c) => {
     if (!hasCoord(c)) return false;
+    if (onlySet && !onlySet.has(c.id)) return false;
     if (sigungu && regionOf(c).sigungu !== sigungu) return false;
     const d = nextDue(c);
     if (seg === "overdue" && !(d && d.left < 0)) return false;
     if (seg === "soon" && !(d && dueBucket(d.left) === "month")) return false;
     if (seg === "debt" && !(balances.get(c.id) ?? 0)) return false;
     return true;
-  }), [customers, seg, sigungu, balances]);
+  }), [customers, seg, sigungu, balances, onlySet]);
 
   // 같은 좌표(같은 아파트·건물)에 있는 고객은 한 핀으로 묶는다 — 겹쳐서 안 보이는 일을 막기 위해
   const groups = useMemo(() => {
@@ -269,6 +272,12 @@ export default function MapView({
 
   return (
     <div className="px-4 pt-3">
+      {onlySet && (
+        <div className="mb-2 flex items-center justify-between gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800 ring-1 ring-emerald-200">
+          <span>연락된 {onlySet.size}곳만 보는 중</span>
+          <button onClick={clearOnly} className="shrink-0 font-semibold underline">전체 보기</button>
+        </div>
+      )}
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
         {chip("all", "전체")}{chip("overdue", "🔴 교환 지연")}{chip("soon", "🟠 이번 달")}{chip("debt", "₩ 미수금")}
         <AddrToggle />

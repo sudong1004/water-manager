@@ -1,9 +1,11 @@
 "use client";
 import type { VisitAct } from "./RecordsTab";
+import CallBoard, { type OnCall } from "./CallBoard";
+import type { PlanItem } from "../lib/calls";
 import { useMemo, useState } from "react";
 import type { Customer, Payment, ServiceRecord } from "../lib/types";
 import { buildWorkItems, groupWork, TYPE_ICON } from "../lib/worklog";
-import { addDays, todayStr, balanceOf, daysLeft, dueDate, dueLabel, dueTone, monthOf, nextDue, pendingVisit, regionOf, thisMonth, won, type Due } from "../lib/utils";
+import { addDays, todayStr, balanceOf, daysLeft, dueDate, dueLabel, dueTone, monthOf, nextDue, pendingVisit, regionOf, thisMonth, won } from "../lib/utils";
 
 function Stat({ label, value, sub, tone = "text-slate-900", onClick }: { label: string; value: string | number; sub?: React.ReactNode; tone?: string; onClick?: () => void }) {
   return (
@@ -35,70 +37,6 @@ function dayLabel(d: string) {
 }
 
 /** 같은 고객·같은 날의 기록(필터교체·수납·AS…)은 한 칸으로 묶어서 보여줌 */
-type MonthItem = { c: Customer; d: Due; im: string; names: string[] }; // im = 이 고객이 속한 달 (지연은 이번 달로)
-const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
-const mondayOf = (d: string) => addDays(d, -((new Date(d + "T00:00:00").getDay() + 6) % 7));
-
-/** 달 단위로 교환하러 갈 고객. 주별(또는 지역별)로 묶어 접어 두고, 이번 주만 펼쳐 보여준다 */
-function MonthPlan({ items, month, open }: { items: MonthItem[]; month: string; open: (id: string) => void }) {
-  const [by, setBy] = useState<"week" | "region">("week");
-  const [tg, setTg] = useState<Record<string, boolean>>({});
-  const shown = items;
-  const overdueN = items.filter((x) => x.d.left < 0).length;
-  const thisWeek = mondayOf(todayStr());
-  const key = (x: MonthItem) => (by === "region" ? regionOf(x.c).sigungu : x.d.left < 0 ? "지연" : mondayOf(x.d.date));
-  const sorted = [...shown].sort((a, b) => a.d.date.localeCompare(b.d.date) || a.c.name.localeCompare(b.c.name));
-  const groups = new Map<string, MonthItem[]>();
-  sorted.forEach((x) => groups.set(key(x), [...(groups.get(key(x)) ?? []), x]));
-  const order = [...groups.keys()].sort((a, b) => (by === "region" ? a.localeCompare(b, "ko") : a === "지연" ? -1 : b === "지연" ? 1 : a.localeCompare(b)));
-  const isOpen = (k: string) => tg[`${by}:${k}`] ?? (by === "week" && k === thisWeek);
-  const head = (k: string) =>
-    by === "region" ? k : k === "지연" ? "지연" : `${md(k)} ~ ${md(addDays(k, 6))}${k === thisWeek ? " · 이번 주" : ""}`;
-  return (
-    <section id="month-plan" className="scroll-mt-4 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-bold text-slate-900">🗓 {Number(month.slice(5))}월에 가야 할 곳 <span className="text-sky-700">{shown.length}명</span>{overdueN > 0 && <span className="ml-1.5 text-sm font-semibold text-red-600">지연 {overdueN}</span>}</h2>
-        <div className="flex shrink-0 overflow-hidden rounded-lg text-xs font-medium ring-1 ring-slate-200">
-          {([["week", "주별"], ["region", "지역별"]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setBy(k)} className={`px-2.5 py-1.5 ${by === k ? "bg-sky-700 text-white" : "bg-white text-slate-600"}`}>{l}</button>
-          ))}
-        </div>
-      </div>
-      {shown.length === 0 ? <p className="py-6 text-center text-sm text-slate-400">이번 달 교환 대상이 없습니다.</p> : (
-        <div className="mt-2 divide-y divide-slate-100 rounded-lg ring-1 ring-slate-100">
-          {order.map((k) => {
-            const rows = groups.get(k)!;
-            const o = isOpen(k);
-            return (
-              <div key={k}>
-                <button onClick={() => setTg({ ...tg, [`${by}:${k}`]: !o })} className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left active:bg-slate-50">
-                  <span className={`text-sm font-semibold ${k === "지연" ? "text-red-600" : "text-slate-700"}`}>{head(k)}</span>
-                  <span className="flex items-center gap-2 text-xs text-slate-500">{rows.length}곳 <span className="text-slate-400">{o ? "▾" : "▸"}</span></span>
-                </button>
-                {o && (
-                  <ul className="divide-y divide-slate-50 bg-slate-50/50 px-3">
-                    {rows.map(({ c, d, names }) => (
-                      <li key={c.id}>
-                        <button onClick={() => open(c.id)} className="flex w-full items-center gap-2 py-2 text-left active:opacity-70">
-                          <div className="min-w-0 flex-1">
-                            <div className="truncate text-sm font-medium">{c.name}</div>
-                            <div className="truncate text-xs text-slate-500">{md(d.date)} · {names.join(", ")} · {by === "week" ? `${regionOf(c).sigungu} ${regionOf(c).dong}` : regionOf(c).dong}</div>
-                          </div>
-                          <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${dueTone(d.left)}`}>{dueLabel(d.left)}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </section>
-  );
-}
-
 function ActivityFeed({ customers, payments, records, open }: { customers: Customer[]; payments: Payment[]; records: ServiceRecord[]; open: (id: string) => void }) {
   const [type, setType] = useState("all");
   const [period, setPeriod] = useState<(typeof PERIODS)[number][0]>("all");
@@ -179,10 +117,10 @@ function ActivityFeed({ customers, payments, records, open }: { customers: Custo
 }
 
 export default function DashboardView({
-  customers, payments, records, open, go, onVisit,
+  customers, payments, records, open, go, onVisit, onCall, onMap,
 }: {
   customers: Customer[]; payments: Payment[]; records: ServiceRecord[];
-  open: (id: string) => void; go: (t: "customers" | "payments", f?: string) => void; onVisit: VisitAct;
+  open: (id: string) => void; go: (t: "customers" | "payments", f?: string) => void; onVisit: VisitAct; onCall: OnCall; onMap: (ids: string[]) => void;
 }) {
   const month = thisMonth();
   const [more, setMore] = useState(false);
@@ -193,7 +131,7 @@ export default function DashboardView({
   due.sort((a, b) => a.d.left - b.d.left);
   const overdue = due.filter((x) => x.d.left < 0).length;
   // 달 단위 교환 대상: 지연은 이번 달로 묶는다. names = 그 달 말까지 교환 시기가 된 필터
-  const planItems: MonthItem[] = due.map(({ c, d }) => {
+  const planItems: PlanItem[] = due.map(({ c, d }) => {
     const im = d.date.slice(0, 7) > month ? d.date.slice(0, 7) : month;
     return { c, d, im, names: c.filters.filter((f) => { const x = dueDate(f); return x && x <= `${im}-31`; }).map((f) => f.name) };
   });
@@ -231,7 +169,7 @@ export default function DashboardView({
         <Stat label="전체 고객" value={customers.length} sub={<span className="text-slate-400">이번 달 신규 {newThisMonth}</span>} onClick={() => go("customers")} />
       </div>
 
-      <MonthPlan items={curItems} month={month} open={open} />
+      <CallBoard items={curItems} month={month} open={open} onCall={onCall} onMap={onMap} />
 
       {visits.length > 0 && (
         <Card title={`📅 방문 예정${visits.some((x) => daysLeft(x.v) < 0) ? ` · 지남 ${visits.filter((x) => daysLeft(x.v) < 0).length}` : ""}`}>
