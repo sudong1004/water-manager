@@ -120,6 +120,7 @@ export default function DashboardView({
   open: (id: string) => void; go: (t: "customers" | "payments", f?: string) => void; onVisit: VisitAct; onBackup: () => void;
 }) {
   const month = thisMonth();
+  const [showAllMonth, setShowAllMonth] = useState(false);
   const [backupAge, setBackupAge] = useState<number | null | undefined>(undefined); // undefined=확인 전, null=기록 없음
   useEffect(() => {
     try { const d = localStorage.getItem("lastBackup"); setBackupAge(d ? Math.round((Date.now() - new Date(d).getTime()) / 86400000) : null); } catch { setBackupAge(undefined); }
@@ -129,6 +130,9 @@ export default function DashboardView({
   const due = customers.map((c) => ({ c, d: nextDue(c) })).filter((x) => x.d) as { c: Customer; d: NonNullable<ReturnType<typeof nextDue>> }[];
   due.sort((a, b) => a.d.left - b.d.left);
   const overdue = due.filter((x) => x.d.left < 0).length;
+  // 이번 달 안에 교환해야 하는 고객 (이미 지난 것 포함)
+  const monthEnd = `${month}-31`;
+  const monthDue = due.filter((x) => x.d.date <= monthEnd);
 
   const payBy = new Map<string, Payment[]>();
   payments.forEach((p) => payBy.set(p.customerId, [...(payBy.get(p.customerId) ?? []), p]));
@@ -175,6 +179,22 @@ export default function DashboardView({
       <ActivityFeed customers={customers} payments={payments} records={records} open={open} />
 
       <div className="grid gap-4 lg:grid-cols-2">
+        <Card title={`🗓 이번 달 교환 예정 · ${monthDue.length}명${overdue ? ` (지연 ${overdue})` : ""}`}>
+          {monthDue.length === 0 ? <Empty t="이번 달 교환 예정이 없습니다." /> : (
+            <>
+              <ul className="divide-y divide-slate-100">{(showAllMonth ? monthDue : monthDue.slice(0, 8)).map(({ c, d }) => (
+                <Row key={c.id} id={c.id} name={c.name} sub={`${d.filter.name} · ${d.date} · ${regionOf(c).sigungu} ${regionOf(c).dong}`}
+                  badge={<span className={`rounded-full px-2.5 py-1 text-xs font-bold ${dueTone(d.left)}`}>{dueLabel(d.left)}</span>} />
+              ))}</ul>
+              {monthDue.length > 8 && (
+                <button onClick={() => setShowAllMonth(!showAllMonth)} className="mt-2 w-full rounded-lg bg-slate-50 py-2 text-sm font-medium text-sky-700 active:bg-slate-100">
+                  {showAllMonth ? "접기" : `전체 ${monthDue.length}명 보기`}
+                </button>
+              )}
+            </>
+          )}
+        </Card>
+
         <Card title={`📅 방문 예정${visits.some((x) => daysLeft(x.v) < 0) ? ` · 지남 ${visits.filter((x) => daysLeft(x.v) < 0).length}` : ""}`}>
           {visits.length === 0 ? <Empty t="예정된 방문이 없습니다. (고객 이력에서 다음 방문일을 정하면 여기 표시)" /> : (
             <ul className="divide-y divide-slate-100">{visits.slice(0, 8).map(({ c, v }) => (

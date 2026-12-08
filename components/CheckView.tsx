@@ -2,8 +2,9 @@
 import { useMemo, useState } from "react";
 import type { Customer, ServiceRecord } from "../lib/types";
 import { findIssues, ISSUE_LABEL, type IssueKind } from "../lib/check";
+import BackupPanel from "./BackupPanel";
 
-export default function CheckView({ customers, records, open }: { customers: Customer[]; records: ServiceRecord[]; open: (id: string) => void }) {
+export default function CheckView({ customers, records, open, reload, notify }: { customers: Customer[]; records: ServiceRecord[]; open: (id: string) => void; reload: () => Promise<void>; notify: (m: string) => void }) {
   const issues = useMemo(() => findIssues(customers, records), [customers, records]);
   const [kind, setKind] = useState<IssueKind | "all">("all");
   const kinds = Object.keys(ISSUE_LABEL) as IssueKind[];
@@ -12,6 +13,8 @@ export default function CheckView({ customers, records, open }: { customers: Cus
 
   return (
     <div className="space-y-3 px-4 pt-4">
+      <BackupPanel reload={reload} notify={notify} />
+
       <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
         <h2 className="text-sm font-bold text-sky-800">🔍 데이터 점검</h2>
         <p className="mt-1 text-sm text-slate-500">확인이 필요한 의심 사례를 모았습니다. 이 화면은 보기만 하며 데이터를 바꾸지 않습니다. 고객을 눌러 직접 확인하고 고치세요.</p>
