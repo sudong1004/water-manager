@@ -4,7 +4,7 @@ import type { Customer } from "../lib/types";
 import { api } from "../lib/api";
 import AddrLines from "./AddrLines";
 import AddrToggle from "./AddrToggle";
-import { dueBucket, dueLabel, dueTone, fullAddr, firstPhone, hasCoord, mapAddress, nextDue, regionOf, won } from "../lib/utils";
+import { dueBucket, dueLabel, dueTone, fullAddr, firstPhone, hasCoord, mapAddress, nextDue, regionOf, roadFull, won } from "../lib/utils";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare global { interface Window { kakao?: any } }
@@ -150,6 +150,7 @@ export default function MapView({
 
   // 필터
   const sigunguList = useMemo(() => Array.from(new Set(customers.map((c) => regionOf(c).sigungu))).sort((a, b) => a.localeCompare(b, "ko")), [customers]);
+  const [fsheet, setFsheet] = useState(false); // 필터 창 (지역 · 주소 표기)
   const onlySet = useMemo(() => (only ? new Set(only) : null), [only]);
   const shown = useMemo(() => customers.filter((c) => {
     if (!hasCoord(c)) return false;
@@ -245,10 +246,19 @@ export default function MapView({
           {due && <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${dueTone(due.left)}`}>{due.filter.name} {dueLabel(due.left)}</span>}
           {bal > 0 && <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-bold text-red-700">미수 {won(bal)}</span>}
         </div>
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          {phone ? <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="rounded-lg bg-sky-700 py-2.5 text-center text-sm font-semibold text-white active:bg-sky-800">📞 전화</a> : <span className="rounded-lg bg-slate-100 py-2.5 text-center text-sm text-slate-400">전화 없음</span>}
-          <a href={`https://map.kakao.com/link/to/${encodeURIComponent(c.name)},${c.lat},${c.lng}`} target="_blank" rel="noreferrer" className="rounded-lg bg-emerald-600 py-2.5 text-center text-sm font-semibold text-white active:bg-emerald-700">🚗 길찾기</a>
-          <button onClick={() => open(c.id)} className="rounded-lg border border-slate-300 py-2.5 text-sm font-semibold text-slate-700 active:bg-slate-50">상세</button>
+        <div className="mt-3 grid grid-cols-4 gap-2">
+          {phone ? (
+            <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="flex flex-col items-center gap-1.5 text-xs font-semibold text-slate-700 active:opacity-70">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sky-700 text-white"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.5.56 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11 11 0 00.56 3.5 1 1 0 01-.25 1z" /></svg></span>전화</a>
+          ) : (
+            <span className="flex flex-col items-center gap-1.5 text-xs text-slate-400"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-slate-100">—</span>전화 없음</span>
+          )}
+          <a href={`https://map.naver.com/p/search/${encodeURIComponent(roadFull(c) || fullAddr(c))}`} target="_blank" rel="noreferrer" className="flex flex-col items-center gap-1.5 text-xs font-semibold text-slate-700 active:opacity-70">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z" /></svg></span>네이버</a>
+          <a href={`https://map.kakao.com/link/to/${encodeURIComponent(c.name)},${c.lat},${c.lng}`} target="_blank" rel="noreferrer" className="flex flex-col items-center gap-1.5 text-xs font-semibold text-slate-700 active:opacity-70">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-yellow-50 text-yellow-700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z" /></svg></span>카카오</a>
+          <button onClick={() => open(c.id)} className="flex flex-col items-center gap-1.5 text-xs font-semibold text-slate-700 active:opacity-70">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-slate-100 text-slate-600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg></span>상세</button>
         </div>
       </div>
     );
@@ -280,11 +290,24 @@ export default function MapView({
       )}
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
         {chip("all", "전체")}{chip("overdue", "🔴 교환 지연")}{chip("soon", "🟠 이번 달")}{chip("debt", "₩ 미수금")}
-        <AddrToggle />
-        <select value={sigungu} onChange={(e) => setSigungu(e.target.value)} className="shrink-0 rounded-full border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700">
-          <option value="">지역 전체</option>{sigunguList.map((r) => <option key={r}>{r}</option>)}
-        </select>
+        <button onClick={() => setFsheet(true)} className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold ${sigungu ? "bg-sky-100 text-sky-800 ring-1 ring-sky-300" : "bg-white text-slate-600 ring-1 ring-slate-300"}`}>필터{sigungu ? " 1" : ""}</button>
       </div>
+
+      {fsheet && (
+        <div className="fixed inset-0 z-40 flex items-end bg-slate-900/40" onClick={() => setFsheet(false)}>
+          <div className="mx-auto w-full max-w-md space-y-4 rounded-t-2xl bg-white px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto h-1 w-10 rounded-full bg-slate-200" />
+            <div className="flex items-center justify-between"><h3 className="text-base font-bold">지도 필터</h3>
+              <button onClick={() => setSigungu("")} className="text-sm font-semibold text-sky-700">지역 지우기</button></div>
+            <label className="block"><span className="mb-1 block text-xs font-semibold text-slate-500">지역</span>
+              <select value={sigungu} onChange={(e) => setSigungu(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm">
+                <option value="">지역 전체</option>{sigunguList.map((r) => <option key={r}>{r}</option>)}
+              </select></label>
+            <div><span className="mb-1 block text-xs font-semibold text-slate-500">주소 표기</span><AddrToggle /></div>
+            <button onClick={() => setFsheet(false)} className="w-full rounded-xl bg-sky-700 py-3 font-semibold text-white active:bg-sky-800">{shown.length}명 보기</button>
+          </div>
+        </div>
+      )}
 
       {prog && (
         <div className="mb-2 rounded-lg bg-sky-50 p-3 text-sm text-sky-800">
