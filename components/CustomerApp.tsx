@@ -253,7 +253,7 @@ export default function CustomerApp() {
         ) : <p className="py-24 text-center text-slate-400">불러오는 중…</p>
       ) : (
         <main>
-          {tab === "home" && <DashboardView customers={list} payments={payments} records={records} open={open} go={go} onVisit={visitAction} onBackup={() => setTab("check")} />}
+          {tab === "home" && <DashboardView customers={list} payments={payments} records={records} open={open} go={go} onVisit={visitAction} />}
           {tab === "customers" && <CustomersView key={segKey} customers={list} balances={balances} records={records} initialSeg={seg} open={open} trashCount={trash.length} onTrash={() => setTab("trash")} onImport={() => setTab("import")} onNew={() => setMode({ type: "new" })} />}
           {tab === "map" && <MapView customers={list} balances={balances} open={open} reload={load} notify={setToast} />}
           {tab === "calendar" && <CalendarView customers={list} payments={payments} records={records} open={open} reload={load} notify={setToast} />}

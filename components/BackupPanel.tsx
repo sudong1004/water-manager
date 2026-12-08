@@ -40,6 +40,11 @@ export default function BackupPanel({ reload, notify }: { reload: () => Promise<
       <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
         <h2 className="text-sm font-bold text-sky-800">💾 전체 백업</h2>
         <p className="mt-1 text-sm text-slate-500">고객·수납·이력 전체를 파일로 받아 둡니다. 실수로 지우거나 문제가 생길 때를 대비해 <b>주기적으로(예: 매주)</b> 받아 두세요.</p>
+        {(backupAge === null || backupAge > 14) && (
+          <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
+            ⚠️ {backupAge === null ? "이 기기에서 백업한 기록이 없습니다." : `마지막 백업이 ${backupAge}일 전입니다.`} 아래 버튼으로 백업을 받아 두세요.
+          </p>
+        )}
         <p className={`mt-1 text-xs ${backupAge === null || backupAge > 14 ? "font-semibold text-red-600" : "text-slate-400"}`}>
           {lastBackup ? `마지막 백업: ${lastBackup} (${backupAge === 0 ? "오늘" : `${backupAge}일 전`})` : "이 기기에서 백업한 기록이 없습니다."}
         </p>
