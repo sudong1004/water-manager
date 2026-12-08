@@ -288,8 +288,10 @@ export default function MapView({
           <button onClick={clearOnly} className="shrink-0 font-semibold underline">전체 보기</button>
         </div>
       )}
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
-        {chip("all", "전체")}{chip("overdue", "🔴 교환 지연")}{chip("soon", "🟠 이번 달")}{chip("debt", "₩ 미수금")}
+      <div className="flex items-center gap-2 pb-2">
+        <div className="-ml-1 flex min-w-0 flex-1 gap-2 overflow-x-auto py-0.5 pl-1">
+          {chip("all", "전체")}{chip("overdue", "🔴 교환 지연")}{chip("soon", "🟠 이번 달")}{chip("debt", "₩ 미수금")}
+        </div>
         <button onClick={() => setFsheet(true)} className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold ${sigungu ? "bg-sky-100 text-sky-800 ring-1 ring-sky-300" : "bg-white text-slate-600 ring-1 ring-slate-300"}`}>필터{sigungu ? " 1" : ""}</button>
       </div>
 

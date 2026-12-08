@@ -22,6 +22,14 @@ function Action({ icon, label, href, tone, external }: { icon: React.ReactNode; 
   );
 }
 
+/** 같은 해면 월/일, 다른 해면 YY.M.D */
+const shortDate = (d?: string) => {
+  if (!d) return "-";
+  const [y, m, day] = d.split("-").map(Number);
+  return y === new Date().getFullYear() ? `${m}/${day}` : `${String(y).slice(2)}.${m}.${day}`;
+};
+const cycleShort = (days: number) => (days % 365 === 0 ? `${days / 365}년` : days >= 100 && days < 365 ? `약 ${Math.round(days / 30.4)}개월` : `${days}일`);
+
 function Row({ label, value }: { label: string; value?: string | number }) {
   if (value === undefined || value === "" ) return null;
   return (
@@ -157,7 +165,7 @@ export default function CustomerDetail({
                   ) : <span className="h-6 w-6 shrink-0" />}
                   <button onClick={() => pickable && toggle(i)} className="min-w-0 flex-1 text-left">
                     <div className="font-semibold">{f.name}</div>
-                    <div className="mt-0.5 text-[13px] text-slate-500">최근 {f.lastChange || "-"} · {cycleLabel(f.cycleDays)} 주기{d ? ` · 예정 ${d}` : ""}{f.nextDate && <b className="ml-1 text-violet-600">(지정)</b>}</div>
+                    <div className="mt-0.5 flex flex-wrap gap-x-2 text-[13px] text-slate-500"><span className="whitespace-nowrap">최근 {shortDate(f.lastChange)}</span><span className="whitespace-nowrap">{cycleShort(f.cycleDays)} 주기</span>{d && <span className="whitespace-nowrap">예정 {shortDate(d)}{f.nextDate && <b className="ml-1 text-violet-600">(지정)</b>}</span>}</div>
                   </button>
                   {f.lastChange > todayStr() ? (
                     <button onClick={onEdit} className="shrink-0 px-2 py-2 text-sm text-slate-400 underline active:text-slate-600">수정</button>

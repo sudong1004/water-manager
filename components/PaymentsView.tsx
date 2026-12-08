@@ -24,8 +24,8 @@ export default function PaymentsView({ customers, payments, open }: { customers:
       {tab === "month" ? (
         <>
           <div className="mt-3 flex items-center gap-3">
-            <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2" />
-            <div className="ml-auto text-right text-sm">
+            <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2" />
+            <div className="shrink-0 whitespace-nowrap text-right text-sm">
               <div>수납 <b className="text-emerald-600">{won(sumBy(list, "수납"))}</b></div>
               <div className="text-xs text-slate-500">청구 {won(sumBy(list, "청구"))}</div>
             </div>

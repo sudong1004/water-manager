@@ -45,9 +45,9 @@ export default function BackupPanel({ reload, notify }: { reload: () => Promise<
             ⚠️ {backupAge === null ? "이 기기에서 백업한 기록이 없습니다." : `마지막 백업이 ${backupAge}일 전입니다.`} 아래 버튼으로 백업을 받아 두세요.
           </p>
         )}
-        <p className={`mt-1 text-xs ${backupAge === null || backupAge > 14 ? "font-semibold text-red-600" : "text-slate-400"}`}>
-          {lastBackup ? `마지막 백업: ${lastBackup} (${backupAge === 0 ? "오늘" : `${backupAge}일 전`})` : "이 기기에서 백업한 기록이 없습니다."}
-        </p>
+        {lastBackup && (
+          <p className="mt-1 text-xs text-slate-500">마지막 백업: {lastBackup} ({backupAge === 0 ? "오늘" : `${backupAge}일 전`})</p>
+        )}
         <div className="mt-3 flex gap-3">
           <a href="/api/backup?format=json" download onClick={markBackup} className="flex-1 rounded-xl bg-sky-700 py-3 text-center font-semibold text-white active:bg-sky-800">백업 파일 (JSON)</a>
           <a href="/api/backup?format=xlsx" download onClick={markBackup} className="flex-1 rounded-xl border border-sky-300 bg-sky-50 py-3 text-center font-semibold text-sky-800 active:bg-sky-100">엑셀로 보기</a>

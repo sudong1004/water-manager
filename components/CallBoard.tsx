@@ -16,10 +16,10 @@ const PhoneIcon = () => (
 const dot = (left: number) => (left < 0 ? "bg-red-500" : "bg-amber-400");
 
 function Pill({ kind, tries, visit }: { kind: CallKind; tries: number; visit?: string }) {
-  if (kind === "none") return <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-500">미연락</span>;
-  if (kind === "miss") return <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">부재중 {tries}회</span>;
-  if (kind === "hold") return <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-bold text-slate-600">보류</span>;
-  return <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">연락됨{visit ? ` · ${md(visit)} 방문` : ""}</span>;
+  if (kind === "none") return <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-500">미연락</span>;
+  if (kind === "miss") return <span className="shrink-0 whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">부재중 {tries}회</span>;
+  if (kind === "hold") return <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-200 px-2 py-0.5 text-xs font-bold text-slate-600">보류</span>;
+  return <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">연락됨{visit ? ` · ${md(visit)} 방문` : ""}</span>;
 }
 
 /** 이번 달 교환 대상 목록: 전화 걸기 + 결과 기록. 전체 / 전화할 곳 / 연락됨 / 보류로 거른다 */
@@ -57,7 +57,7 @@ export default function CallBoard({ items, month, open, onCall, onMap }: {
         <i className={`h-2 w-2 shrink-0 rounded-full ${dot(d.left)}`} />
         <button onClick={() => open(c.id)} className="min-w-0 flex-1 text-left active:opacity-70">
           <div className="flex items-center gap-1.5">
-            <span className="truncate text-[15px] font-semibold">{c.name}</span>
+            <span className="min-w-0 truncate text-[15px] font-semibold">{c.name}</span>
             <Pill kind={k} tries={callTries(c, month)} visit={c.callLog?.month === month ? c.callLog.visit : undefined} />
           </div>
           <div className="truncate text-xs text-slate-500">
