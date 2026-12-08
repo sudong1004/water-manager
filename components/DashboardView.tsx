@@ -3,7 +3,7 @@ import type { VisitAct } from "./RecordsTab";
 import { useMemo, useState } from "react";
 import type { Customer, Payment, ServiceRecord } from "../lib/types";
 import { buildWorkItems, groupWork, TYPE_ICON } from "../lib/worklog";
-import { addDays, todayStr, balanceOf, daysLeft, dueDate, dueLabel, dueTone, monthOf, nextDue, pendingVisit, regionOf, sumBy, thisMonth, won, type Due } from "../lib/utils";
+import { addDays, todayStr, balanceOf, daysLeft, dueDate, dueLabel, dueTone, monthOf, nextDue, pendingVisit, regionOf, thisMonth, won, type Due } from "../lib/utils";
 
 function Stat({ label, value, tone = "text-slate-900", onClick }: { label: string; value: string | number; tone?: string; onClick?: () => void }) {
   return (
@@ -34,15 +34,18 @@ function dayLabel(d: string) {
 }
 
 /** 같은 고객·같은 날의 기록(필터교체·수납·AS…)은 한 칸으로 묶어서 보여줌 */
-type MonthItem = { c: Customer; d: Due; names: string[] };
+type MonthItem = { c: Customer; d: Due; im: string; names: string[] }; // im = 이 고객이 속한 달 (지연은 이번 달로)
+type PlanFilter = string; // "cur"(이번 달, 지연 포함) | "overdue" | "YYYY-MM"
 const DOW = "일월화수목금토";
+const monthLabel = (ym: string, cur: string) => `${ym.slice(0, 4) !== cur.slice(0, 4) ? `${ym.slice(2, 4)}년 ` : ""}${Number(ym.slice(5))}월`;
 
-/** 이번 달에 교환하러 가야 할 고객 전체 (지연 포함). 날짜순/지역순, 기간별로 걸러 볼 수 있음 */
-function MonthPlan({ items, month, open }: { items: MonthItem[]; month: string; open: (id: string) => void }) {
-  const [f, setF] = useState<"all" | "overdue" | "week" | "later">("all");
+/** 달 단위로 교환하러 갈 고객을 보는 목록. 이번 달(지연 포함) / 지연만 / 다음 달들, 날짜순·지역순 */
+function MonthPlan({ items, month, open, f, setF }: { items: MonthItem[]; month: string; open: (id: string) => void; f: PlanFilter; setF: (k: PlanFilter) => void }) {
   const [by, setBy] = useState<"date" | "region">("date");
-  const inF = (x: MonthItem, k: typeof f) => k === "all" || (k === "overdue" ? x.d.left < 0 : k === "week" ? x.d.left >= 0 && x.d.left <= 7 : x.d.left > 7);
-  const chips: [typeof f, string][] = [["all", "전체"], ["overdue", "지연"], ["week", "7일 내"], ["later", "그 이후"]];
+  const inF = (x: MonthItem, k: PlanFilter) => (k === "cur" ? x.im === month : k === "overdue" ? x.d.left < 0 : x.im === k);
+  const later = [...new Set(items.map((x) => x.im).filter((m) => m > month))].sort();
+  const chips: [PlanFilter, string][] = [["cur", `${monthLabel(month, month)} (이번 달)`], ["overdue", "지연"], ...later.slice(0, 5).map((m) => [m, monthLabel(m, month)] as [PlanFilter, string])];
+  const title = f === "cur" ? monthLabel(month, month) : f === "overdue" ? "지연된" : monthLabel(f, month);
   const shown = items.filter((x) => inF(x, f));
   const key = (x: MonthItem) => (by === "date" ? x.d.date : regionOf(x.c).sigungu);
   const sorted = [...shown].sort((a, b) =>
@@ -56,9 +59,9 @@ function MonthPlan({ items, month, open }: { items: MonthItem[]; month: string; 
     return `${k.slice(5).replace("-", "/")} (${DOW[new Date(k + "T00:00:00").getDay()]}) · ${n}곳${left === 0 ? " · 오늘" : left < 0 ? " · 지연" : ""}`;
   };
   return (
-    <section className="rounded-xl bg-white p-4 shadow-sm ring-2 ring-sky-300">
+    <section id="month-plan" className="scroll-mt-4 rounded-xl bg-white p-4 shadow-sm ring-2 ring-sky-300">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-bold text-sky-800">🗓 {Number(month.slice(5))}월에 가야 할 곳 · {items.length}명</h2>
+        <h2 className="text-base font-bold text-sky-800">🗓 {title}에 가야 할 곳 · {shown.length}명</h2>
         <div className="flex shrink-0 overflow-hidden rounded-lg ring-1 ring-slate-200 text-xs font-medium">
           {([["date", "날짜순"], ["region", "지역순"]] as const).map(([k, l]) => (
             <button key={k} onClick={() => setBy(k)} className={`px-2.5 py-1.5 ${by === k ? "bg-sky-700 text-white" : "bg-white text-slate-600"}`}>{l}</button>
@@ -66,10 +69,9 @@ function MonthPlan({ items, month, open }: { items: MonthItem[]; month: string; 
         </div>
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">
-        {chips.map(([k, l]) => {
-          const n = items.filter((x) => inF(x, k)).length;
-          return <button key={k} onClick={() => setF(k)} className={`rounded-full px-3 py-1.5 text-sm font-medium ${f === k ? "bg-sky-700 text-white" : "bg-slate-100 text-slate-600"}`}>{l} {n}</button>;
-        })}
+        {chips.map(([k, l]) => (
+          <button key={k} onClick={() => setF(k)} className={`rounded-full px-3 py-1.5 text-sm font-medium ${f === k ? "bg-sky-700 text-white" : "bg-slate-100 text-slate-600"}`}>{l} {items.filter((x) => inF(x, k)).length}</button>
+        ))}
       </div>
       {sorted.length === 0 ? <p className="py-6 text-center text-sm text-slate-400">해당하는 고객이 없습니다.</p> : (
         <div className="mt-2 max-h-[34rem] space-y-3 overflow-y-auto pr-1">
@@ -183,22 +185,24 @@ export default function DashboardView({
   open: (id: string) => void; go: (t: "customers" | "payments", f?: string) => void; onVisit: VisitAct;
 }) {
   const month = thisMonth();
+  const [planF, setPlanF] = useState<PlanFilter>("cur");
+  const showPlan = (k: PlanFilter) => { setPlanF(k); document.getElementById("month-plan")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const byCust = (id: string) => customers.find((c) => c.id === id);
 
   const due = customers.map((c) => ({ c, d: nextDue(c) })).filter((x) => x.d) as { c: Customer; d: NonNullable<ReturnType<typeof nextDue>> }[];
   due.sort((a, b) => a.d.left - b.d.left);
   const overdue = due.filter((x) => x.d.left < 0).length;
-  // 이번 달 안에 교환해야 하는 고객 (이미 지난 것 포함)
-  const monthEnd = `${month}-31`;
-  const monthItems: MonthItem[] = due.filter((x) => x.d.date <= monthEnd).map(({ c, d }) => ({
-    c, d, names: c.filters.filter((f) => { const x = dueDate(f); return x && x <= monthEnd; }).map((f) => f.name),
-  }));
+  // 달 단위 교환 대상: 지연은 이번 달로 묶는다. names = 그 달 말까지 교환 시기가 된 필터
+  const planItems: MonthItem[] = due.map(({ c, d }) => {
+    const im = d.date.slice(0, 7) > month ? d.date.slice(0, 7) : month;
+    return { c, d, im, names: c.filters.filter((f) => { const x = dueDate(f); return x && x <= `${im}-31`; }).map((f) => f.name) };
+  });
+  const [cy, cm] = month.split("-").map(Number);
+  const nextMonth = cm === 12 ? `${cy + 1}-01` : `${cy}-${String(cm + 1).padStart(2, "0")}`;
 
   const payBy = new Map<string, Payment[]>();
   payments.forEach((p) => payBy.set(p.customerId, [...(payBy.get(p.customerId) ?? []), p]));
   const debtors = customers.map((c) => ({ c, bal: balanceOf(payBy.get(c.id) ?? []) })).filter((x) => x.bal > 0).sort((a, b) => b.bal - a.bal);
-  const totalDebt = debtors.reduce((s, x) => s + x.bal, 0);
-  const monthPaid = sumBy(payments.filter((p) => monthOf(p.date) === month), "수납");
 
   const recBy = new Map<string, ServiceRecord[]>();
   records.forEach((r) => recBy.set(r.customerId, [...(recBy.get(r.customerId) ?? []), r]));
@@ -226,11 +230,11 @@ export default function DashboardView({
         <Stat label="이번 달 신규" value={newThisMonth} tone="text-sky-700" />
         <Stat label="교환 지연" value={overdue} tone="text-red-600" onClick={() => go("customers", "overdue")} />
         <Stat label="방문 예정" value={visits.length} tone="text-violet-600" />
-        <Stat label="이번 달 수납" value={won(monthPaid)} tone="text-emerald-600" onClick={() => go("payments")} />
-        <Stat label="총 미수금" value={won(totalDebt)} tone={totalDebt ? "text-red-600" : "text-slate-400"} onClick={() => go("payments")} />
+        <Stat label={`${Number(month.slice(5))}월 교환 대상`} value={planItems.filter((x) => x.im === month).length} tone="text-sky-700" onClick={() => showPlan("cur")} />
+        <Stat label={`${Number(nextMonth.slice(5))}월 교환 대상`} value={planItems.filter((x) => x.im === nextMonth).length} tone="text-violet-600" onClick={() => showPlan(nextMonth)} />
       </div>
 
-      <MonthPlan items={monthItems} month={month} open={open} />
+      <MonthPlan items={planItems} month={month} open={open} f={planF} setF={setPlanF} />
 
       <ActivityFeed customers={customers} payments={payments} records={records} open={open} />
 
