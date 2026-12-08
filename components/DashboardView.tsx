@@ -5,11 +5,12 @@ import type { Customer, Payment, ServiceRecord } from "../lib/types";
 import { buildWorkItems, groupWork, TYPE_ICON } from "../lib/worklog";
 import { addDays, todayStr, balanceOf, daysLeft, dueDate, dueLabel, dueTone, monthOf, nextDue, pendingVisit, regionOf, thisMonth, won, type Due } from "../lib/utils";
 
-function Stat({ label, value, tone = "text-slate-900", onClick }: { label: string; value: string | number; tone?: string; onClick?: () => void }) {
+function Stat({ label, value, sub, tone = "text-slate-900", onClick }: { label: string; value: string | number; sub?: React.ReactNode; tone?: string; onClick?: () => void }) {
   return (
     <button onClick={onClick} className="rounded-xl bg-white p-3 text-left shadow-sm ring-1 ring-slate-200 active:bg-slate-50">
       <div className="text-xs text-slate-500">{label}</div>
-      <div className={`mt-0.5 text-xl font-bold ${tone}`}>{value}</div>
+      <div className={`mt-0.5 text-2xl font-bold ${tone}`}>{value}</div>
+      {sub !== undefined && <div className="mt-0.5 text-xs">{sub}</div>}
     </button>
   );
 }
@@ -35,64 +36,63 @@ function dayLabel(d: string) {
 
 /** 같은 고객·같은 날의 기록(필터교체·수납·AS…)은 한 칸으로 묶어서 보여줌 */
 type MonthItem = { c: Customer; d: Due; im: string; names: string[] }; // im = 이 고객이 속한 달 (지연은 이번 달로)
-type PlanFilter = string; // "cur"(이번 달, 지연 포함) | "overdue" | "YYYY-MM"
-const DOW = "일월화수목금토";
-const monthLabel = (ym: string, cur: string) => `${ym.slice(0, 4) !== cur.slice(0, 4) ? `${ym.slice(2, 4)}년 ` : ""}${Number(ym.slice(5))}월`;
+const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+const mondayOf = (d: string) => addDays(d, -((new Date(d + "T00:00:00").getDay() + 6) % 7));
 
-/** 달 단위로 교환하러 갈 고객을 보는 목록. 이번 달(지연 포함) / 지연만 / 다음 달들, 날짜순·지역순 */
-function MonthPlan({ items, month, open, f, setF }: { items: MonthItem[]; month: string; open: (id: string) => void; f: PlanFilter; setF: (k: PlanFilter) => void }) {
-  const [by, setBy] = useState<"date" | "region">("date");
-  const inF = (x: MonthItem, k: PlanFilter) => (k === "cur" ? x.im === month : k === "overdue" ? x.d.left < 0 : x.im === k);
-  const later = [...new Set(items.map((x) => x.im).filter((m) => m > month))].sort();
-  const chips: [PlanFilter, string][] = [["cur", `${monthLabel(month, month)} (이번 달)`], ["overdue", "지연"], ...later.slice(0, 5).map((m) => [m, monthLabel(m, month)] as [PlanFilter, string])];
-  const title = f === "cur" ? monthLabel(month, month) : f === "overdue" ? "지연된" : monthLabel(f, month);
-  const shown = items.filter((x) => inF(x, f));
-  const key = (x: MonthItem) => (by === "date" ? x.d.date : regionOf(x.c).sigungu);
-  const sorted = [...shown].sort((a, b) =>
-    by === "date" ? a.d.date.localeCompare(b.d.date) || a.c.name.localeCompare(b.c.name)
-      : regionOf(a.c).sigungu.localeCompare(regionOf(b.c).sigungu) || regionOf(a.c).dong.localeCompare(regionOf(b.c).dong) || a.d.date.localeCompare(b.d.date));
+/** 달 단위로 교환하러 갈 고객. 주별(또는 지역별)로 묶어 접어 두고, 이번 주만 펼쳐 보여준다 */
+function MonthPlan({ items, month, open }: { items: MonthItem[]; month: string; open: (id: string) => void }) {
+  const [by, setBy] = useState<"week" | "region">("week");
+  const [tg, setTg] = useState<Record<string, boolean>>({});
+  const shown = items;
+  const overdueN = items.filter((x) => x.d.left < 0).length;
+  const thisWeek = mondayOf(todayStr());
+  const key = (x: MonthItem) => (by === "region" ? regionOf(x.c).sigungu : x.d.left < 0 ? "지연" : mondayOf(x.d.date));
+  const sorted = [...shown].sort((a, b) => a.d.date.localeCompare(b.d.date) || a.c.name.localeCompare(b.c.name));
   const groups = new Map<string, MonthItem[]>();
   sorted.forEach((x) => groups.set(key(x), [...(groups.get(key(x)) ?? []), x]));
-  const head = (k: string, n: number) => {
-    if (by === "region") return `${k} · ${n}곳`;
-    const left = daysLeft(k);
-    return `${k.slice(5).replace("-", "/")} (${DOW[new Date(k + "T00:00:00").getDay()]}) · ${n}곳${left === 0 ? " · 오늘" : left < 0 ? " · 지연" : ""}`;
-  };
+  const order = [...groups.keys()].sort((a, b) => (by === "region" ? a.localeCompare(b, "ko") : a === "지연" ? -1 : b === "지연" ? 1 : a.localeCompare(b)));
+  const isOpen = (k: string) => tg[`${by}:${k}`] ?? (by === "week" && k === thisWeek);
+  const head = (k: string) =>
+    by === "region" ? k : k === "지연" ? "지연" : `${md(k)} ~ ${md(addDays(k, 6))}${k === thisWeek ? " · 이번 주" : ""}`;
   return (
-    <section id="month-plan" className="scroll-mt-4 rounded-xl bg-white p-4 shadow-sm ring-2 ring-sky-300">
+    <section id="month-plan" className="scroll-mt-4 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-bold text-sky-800">🗓 {title}에 가야 할 곳 · {shown.length}명</h2>
-        <div className="flex shrink-0 overflow-hidden rounded-lg ring-1 ring-slate-200 text-xs font-medium">
-          {([["date", "날짜순"], ["region", "지역순"]] as const).map(([k, l]) => (
+        <h2 className="text-base font-bold text-slate-900">🗓 {Number(month.slice(5))}월에 가야 할 곳 <span className="text-sky-700">{shown.length}명</span>{overdueN > 0 && <span className="ml-1.5 text-sm font-semibold text-red-600">지연 {overdueN}</span>}</h2>
+        <div className="flex shrink-0 overflow-hidden rounded-lg text-xs font-medium ring-1 ring-slate-200">
+          {([["week", "주별"], ["region", "지역별"]] as const).map(([k, l]) => (
             <button key={k} onClick={() => setBy(k)} className={`px-2.5 py-1.5 ${by === k ? "bg-sky-700 text-white" : "bg-white text-slate-600"}`}>{l}</button>
           ))}
         </div>
       </div>
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        {chips.map(([k, l]) => (
-          <button key={k} onClick={() => setF(k)} className={`rounded-full px-3 py-1.5 text-sm font-medium ${f === k ? "bg-sky-700 text-white" : "bg-slate-100 text-slate-600"}`}>{l} {items.filter((x) => inF(x, k)).length}</button>
-        ))}
-      </div>
-      {sorted.length === 0 ? <p className="py-6 text-center text-sm text-slate-400">해당하는 고객이 없습니다.</p> : (
-        <div className="mt-2 max-h-[34rem] space-y-3 overflow-y-auto pr-1">
-          {[...groups].map(([k, rows]) => (
-            <div key={k}>
-              <div className="sticky top-0 z-10 bg-white py-1 text-xs font-bold text-slate-500">{head(k, rows.length)}</div>
-              <ul className="divide-y divide-slate-100">
-                {rows.map(({ c, d, names }) => (
-                  <li key={c.id}>
-                    <button onClick={() => open(c.id)} className="flex w-full items-center gap-2 py-2.5 text-left active:bg-slate-50">
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate font-medium">{c.name}</div>
-                        <div className="truncate text-xs text-slate-500">{names.join(", ")} 교체 · {by === "date" ? `${regionOf(c).sigungu} ${regionOf(c).dong}` : `${d.date.slice(5).replace("-", "/")} · ${regionOf(c).dong}`}</div>
-                      </div>
-                      <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${dueTone(d.left)}`}>{dueLabel(d.left)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+      {shown.length === 0 ? <p className="py-6 text-center text-sm text-slate-400">이번 달 교환 대상이 없습니다.</p> : (
+        <div className="mt-2 divide-y divide-slate-100 rounded-lg ring-1 ring-slate-100">
+          {order.map((k) => {
+            const rows = groups.get(k)!;
+            const o = isOpen(k);
+            return (
+              <div key={k}>
+                <button onClick={() => setTg({ ...tg, [`${by}:${k}`]: !o })} className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left active:bg-slate-50">
+                  <span className={`text-sm font-semibold ${k === "지연" ? "text-red-600" : "text-slate-700"}`}>{head(k)}</span>
+                  <span className="flex items-center gap-2 text-xs text-slate-500">{rows.length}곳 <span className="text-slate-400">{o ? "▾" : "▸"}</span></span>
+                </button>
+                {o && (
+                  <ul className="divide-y divide-slate-50 bg-slate-50/50 px-3">
+                    {rows.map(({ c, d, names }) => (
+                      <li key={c.id}>
+                        <button onClick={() => open(c.id)} className="flex w-full items-center gap-2 py-2 text-left active:opacity-70">
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-sm font-medium">{c.name}</div>
+                            <div className="truncate text-xs text-slate-500">{md(d.date)} · {names.join(", ")} · {by === "week" ? `${regionOf(c).sigungu} ${regionOf(c).dong}` : regionOf(c).dong}</div>
+                          </div>
+                          <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${dueTone(d.left)}`}>{dueLabel(d.left)}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </section>
@@ -185,8 +185,8 @@ export default function DashboardView({
   open: (id: string) => void; go: (t: "customers" | "payments", f?: string) => void; onVisit: VisitAct;
 }) {
   const month = thisMonth();
-  const [planF, setPlanF] = useState<PlanFilter>("cur");
-  const showPlan = (k: PlanFilter) => { setPlanF(k); document.getElementById("month-plan")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const [more, setMore] = useState(false);
+  const showPlan = () => { document.getElementById("month-plan")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const byCust = (id: string) => customers.find((c) => c.id === id);
 
   const due = customers.map((c) => ({ c, d: nextDue(c) })).filter((x) => x.d) as { c: Customer; d: NonNullable<ReturnType<typeof nextDue>> }[];
@@ -197,8 +197,7 @@ export default function DashboardView({
     const im = d.date.slice(0, 7) > month ? d.date.slice(0, 7) : month;
     return { c, d, im, names: c.filters.filter((f) => { const x = dueDate(f); return x && x <= `${im}-31`; }).map((f) => f.name) };
   });
-  const [cy, cm] = month.split("-").map(Number);
-  const nextMonth = cm === 12 ? `${cy + 1}-01` : `${cy}-${String(cm + 1).padStart(2, "0")}`;
+  const curItems = planItems.filter((x) => x.im === month);
 
   const payBy = new Map<string, Payment[]>();
   payments.forEach((p) => payBy.set(p.customerId, [...(payBy.get(p.customerId) ?? []), p]));
@@ -225,20 +224,16 @@ export default function DashboardView({
 
   return (
     <div className="space-y-4 px-4 pt-4">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-        <Stat label="전체 고객" value={customers.length} onClick={() => go("customers")} />
-        <Stat label="이번 달 신규" value={newThisMonth} tone="text-sky-700" />
-        <Stat label="교환 지연" value={overdue} tone="text-red-600" onClick={() => go("customers", "overdue")} />
-        <Stat label="방문 예정" value={visits.length} tone="text-violet-600" />
-        <Stat label={`${Number(month.slice(5))}월 교환 대상`} value={planItems.filter((x) => x.im === month).length} tone="text-sky-700" onClick={() => showPlan("cur")} />
-        <Stat label={`${Number(nextMonth.slice(5))}월 교환 대상`} value={planItems.filter((x) => x.im === nextMonth).length} tone="text-violet-600" onClick={() => showPlan(nextMonth)} />
+      <div className="grid grid-cols-3 gap-2">
+        <Stat label={`${Number(month.slice(5))}월 교환 대상`} value={curItems.length} tone="text-sky-700"
+          sub={overdue ? <span className="font-semibold text-red-600">지연 {overdue}</span> : <span className="text-slate-400">지연 없음</span>} onClick={showPlan} />
+        <Stat label="방문 예정" value={visits.length} tone="text-emerald-700" />
+        <Stat label="전체 고객" value={customers.length} sub={<span className="text-slate-400">이번 달 신규 {newThisMonth}</span>} onClick={() => go("customers")} />
       </div>
 
-      <MonthPlan items={planItems} month={month} open={open} f={planF} setF={setPlanF} />
+      <MonthPlan items={curItems} month={month} open={open} />
 
-      <ActivityFeed customers={customers} payments={payments} records={records} open={open} />
-
-      <div className="grid gap-4 lg:grid-cols-2">
+      {visits.length > 0 && (
         <Card title={`📅 방문 예정${visits.some((x) => daysLeft(x.v) < 0) ? ` · 지남 ${visits.filter((x) => daysLeft(x.v) < 0).length}` : ""}`}>
           {visits.length === 0 ? <Empty t="예정된 방문이 없습니다. (고객 이력에서 다음 방문일을 정하면 여기 표시)" /> : (
             <ul className="divide-y divide-slate-100">{visits.slice(0, 8).map(({ c, v }) => (
@@ -250,7 +245,16 @@ export default function DashboardView({
             ))}</ul>
           )}
         </Card>
+      )}
 
+      <button onClick={() => setMore(!more)} className="w-full rounded-xl bg-white py-3 text-sm font-medium text-slate-600 shadow-sm ring-1 ring-slate-200 active:bg-slate-50">
+        {more ? "접기 ▴" : "더 보기 ▾  최근 활동 · 미수금 · 최근 등록 · 지역별"}
+      </button>
+
+      {more && (
+        <div className="space-y-4">
+          <ActivityFeed customers={customers} payments={payments} records={records} open={open} />
+          <div className="grid gap-4 lg:grid-cols-2">
         <Card title="🔧 필터 교체 임박·지연" action={<button onClick={() => go("customers", "overdue")} className="text-xs text-sky-700">전체 보기</button>}>
           {due.length === 0 ? <Empty t="필터 정보가 없습니다." /> : (
             <ul className="divide-y divide-slate-100">{due.slice(0, 6).map(({ c, d }) => (
@@ -273,8 +277,7 @@ export default function DashboardView({
             <Row key={c.id} id={c.id} name={c.name} sub={`등록 ${c.regDate} · No.${c.id}`} badge={<span className="text-xs text-slate-500">{regionOf(c).sigungu}</span>} />
           ))}</ul>
         </Card>
-      </div>
-
+          </div>
       <Card title="🗺 지역별 고객 수">
         <ul className="space-y-1.5">{regions.map(([r, n]) => (
           <li key={r} className="flex items-center gap-2 text-sm">
@@ -284,6 +287,8 @@ export default function DashboardView({
           </li>
         ))}</ul>
       </Card>
+        </div>
+      )}
     </div>
   );
 }
