@@ -20,3 +20,4 @@
 ## 참고 시안 (Claude 아티팩트, 작성한 계정에서만 열림)
 - 화면 시안(기존과 변경 비교): https://claude.ai/artifact/JSBhUPk6ZjM4pM6t3ViPJH
 - 디자인 후보 3가지(A안 채택): https://claude.ai/artifact/QisditsrekqBvY63zsoWrS
+- 위 시안들은 **클린 블루** 기준입니다. 현재 앱은 그 뒤에 적용한 **라인형**이며, 기준은 03-디자인시스템입니다.
