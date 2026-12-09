@@ -249,16 +249,16 @@ export default function MapView({
         <div className="mt-3 grid grid-cols-4 gap-2">
           {phone ? (
             <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="flex flex-col items-center gap-1.5 text-xs font-semibold text-slate-700 active:opacity-70">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sky-700 text-white"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.5.56 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11 11 0 00.56 3.5 1 1 0 01-.25 1z" /></svg></span>전화</a>
+              <span className="grid h-12 w-12 place-items-center rounded-[10px] bg-sky-700 text-white"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.5.56 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11 11 0 00.56 3.5 1 1 0 01-.25 1z" /></svg></span>전화</a>
           ) : (
-            <span className="flex flex-col items-center gap-1.5 text-xs text-slate-400"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-slate-100">—</span>전화 없음</span>
+            <span className="flex flex-col items-center gap-1.5 text-xs text-slate-400"><span className="grid h-12 w-12 place-items-center rounded-full border border-slate-200 bg-white">—</span>전화 없음</span>
           )}
           <a href={`https://map.naver.com/p/search/${encodeURIComponent(roadFull(c) || fullAddr(c))}`} target="_blank" rel="noreferrer" className="flex flex-col items-center gap-1.5 text-xs font-semibold text-slate-700 active:opacity-70">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z" /></svg></span>네이버</a>
+            <span className="grid h-12 w-12 place-items-center rounded-full border border-slate-200 bg-white text-slate-800"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z" /></svg></span>네이버</a>
           <a href={`https://map.kakao.com/link/to/${encodeURIComponent(c.name)},${c.lat},${c.lng}`} target="_blank" rel="noreferrer" className="flex flex-col items-center gap-1.5 text-xs font-semibold text-slate-700 active:opacity-70">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-yellow-50 text-yellow-700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z" /></svg></span>카카오</a>
+            <span className="grid h-12 w-12 place-items-center rounded-full border border-slate-200 bg-white text-slate-800"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z" /></svg></span>카카오</a>
           <button onClick={() => open(c.id)} className="flex flex-col items-center gap-1.5 text-xs font-semibold text-slate-700 active:opacity-70">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-slate-100 text-slate-600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg></span>상세</button>
+            <span className="grid h-12 w-12 place-items-center rounded-full border border-slate-200 bg-white text-slate-800"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg></span>상세</button>
         </div>
       </div>
     );
@@ -267,8 +267,8 @@ export default function MapView({
   if (!KEY) {
     return (
       <div className="px-4 pt-4">
-        <div className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-          <h2 className="font-bold text-sky-800">🗺 지도 설정이 필요합니다</h2>
+        <div className="border-t-[1.5px] border-slate-900 pt-3">
+          <h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">지도 설정이 필요합니다</h2>
           <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-slate-600">
             <li><a className="text-sky-700 underline" href="https://developers.kakao.com" target="_blank" rel="noreferrer">developers.kakao.com</a>에서 애플리케이션을 추가합니다.</li>
             <li>[앱 설정 → 플랫폼 → Web]에 사이트 주소를 등록합니다. (예: <code className="rounded bg-slate-100 px-1">http://localhost:3000</code>, 배포 주소)</li>
@@ -306,7 +306,7 @@ export default function MapView({
                 <option value="">지역 전체</option>{sigunguList.map((r) => <option key={r}>{r}</option>)}
               </select></label>
             <div><span className="mb-1 block text-xs font-semibold text-slate-500">주소 표기</span><AddrToggle /></div>
-            <button onClick={() => setFsheet(false)} className="w-full rounded-xl bg-sky-700 py-3 font-semibold text-white active:bg-sky-800">{shown.length}명 보기</button>
+            <button onClick={() => setFsheet(false)} className="w-full rounded-[10px] bg-sky-700 py-3 font-bold text-white active:bg-sky-800">{shown.length}명 보기</button>
           </div>
         </div>
       )}
@@ -335,7 +335,7 @@ export default function MapView({
             ) : (
               <>
                 <div className="mb-2 flex items-center justify-between">
-                  <div className="text-sm font-bold text-sky-800">📍 같은 위치 {pickedGroup.list.length}명</div>
+                  <div className="text-[15px] font-extrabold tracking-tight text-slate-900">같은 위치 {pickedGroup.list.length}명</div>
                   <button onClick={() => setSel(null)} className="rounded px-2 py-1 text-slate-400" aria-label="닫기">✕</button>
                 </div>
                 <div className="space-y-2">{pickedGroup.list.map((c) => <CustomerRow key={c.id} c={c} solo={false} />)}</div>

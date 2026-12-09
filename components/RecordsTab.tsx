@@ -82,8 +82,8 @@ export default function RecordsTab({
                 <textarea className={inp} rows={3} value={form.content ?? ""} onChange={(e) => setForm({ ...form, content: e.target.value })} placeholder={form.type === "방문예약" ? "예) 전화 통화, 목요일 저녁 6시 가능" : "예) 세디·카본 교체, 다음엔 오후 방문 요청"} /></label>
             </div>
             <div className="flex gap-2">
-              <button type="button" onClick={() => setForm(null)} className="flex-1 rounded-xl border border-slate-300 py-2.5 font-medium text-slate-600">취소</button>
-              <button disabled={saving} className="flex-[2] rounded-xl bg-sky-700 py-2.5 font-semibold text-white disabled:opacity-60">{form.id ? "수정 저장" : "기록하기"}</button>
+              <button type="button" onClick={() => setForm(null)} className="flex-1 rounded-[10px] border border-slate-200 py-2.5 font-medium text-slate-600">취소</button>
+              <button disabled={saving} className="flex-[2] rounded-[10px] bg-sky-700 py-2.5 font-bold text-white disabled:opacity-60">{form.id ? "수정 저장" : "기록하기"}</button>
             </div>
           </form>
         )}

@@ -161,11 +161,11 @@ export default function CalendarView({
   return (
     <div className="space-y-4 px-4 pt-3">
       {/* 달력 */}
-      <section className="rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
+      <section className="border-t-[1.5px] border-slate-900 pt-3">
         <div className="mb-2 flex items-center justify-between">
           <button onClick={() => shift(-1)} className="rounded-lg px-3 py-2 text-lg text-slate-600 active:bg-slate-100" aria-label="이전 달">‹</button>
           <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-sky-800">{y}년 {mo}월</h2>
+            <h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">{y}년 {mo}월</h2>
             <button onClick={() => { setMonth(today.slice(0, 7)); setSel(today); }} className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">오늘</button>
           </div>
           <button onClick={() => shift(1)} className="rounded-lg px-3 py-2 text-lg text-slate-600 active:bg-slate-100" aria-label="다음 달">›</button>
@@ -199,14 +199,14 @@ export default function CalendarView({
       </section>
 
       {/* 선택한 날 */}
-      <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-        <h3 className="text-sm font-bold text-sky-800">{dayTitle(sel)} {sel === today && <span className="ml-1 text-xs font-medium text-slate-400">오늘</span>}</h3>
+      <section className="border-t-[1.5px] border-slate-900 pt-3">
+        <h3 className="text-[15px] font-extrabold tracking-tight text-slate-900">{dayTitle(sel)} {sel === today && <span className="ml-1 text-xs font-medium text-slate-400">오늘</span>}</h3>
         {dayDone.length === 0 && dayPlan.length === 0 && <p className="py-6 text-center text-sm text-slate-400">이 날의 기록이 없습니다.</p>}
         {dayDone.length > 0 && (
           <ul className="mt-2 space-y-2">
             {dayDone.map((g) => (
               <li key={g.key}>
-                <button onClick={() => open(g.customerId)} className="block w-full rounded-lg bg-slate-50 p-3 text-left ring-1 ring-slate-200 active:bg-slate-100">
+                <button onClick={() => open(g.customerId)} className="block w-full border-b border-slate-200 py-3 text-left active:bg-slate-100/60">
                   <span className="flex flex-wrap items-baseline gap-x-2"><b className="text-base">{g.name}</b><span className="text-xs text-slate-400">No.{g.customerId}</span>
                     {g.entered && <span className="ml-auto text-xs font-semibold text-emerald-600">✔ PC입력</span>}</span>
                   <span className="mt-1.5 block space-y-1">
@@ -234,10 +234,10 @@ export default function CalendarView({
       </section>
 
       {/* 기간 보고서 */}
-      <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+      <section className="border-t-[1.5px] border-slate-900 pt-3">
         <button onClick={() => setReportOpen(!reportOpen)} aria-expanded={reportOpen} className="flex w-full items-center justify-between gap-3 text-left">
           <span className="min-w-0">
-            <span className="block text-sm font-bold text-sky-800">📄 기간별 업무 내역 · 문서로 저장</span>
+            <span className="block text-sm font-bold text-sky-800">기간별 업무 내역 · 문서로 저장</span>
             <span className="mt-0.5 block text-xs text-slate-500">기간을 정해 내가 한 일을 엑셀·인쇄(PDF)로 뽑아 PC 프로그램에 입력할 때 쓰세요.</span>
           </span>
           <span className="shrink-0 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{reportOpen ? "접기" : "펼치기"}</span>
@@ -278,7 +278,7 @@ export default function CalendarView({
             {grouped.map(([d, list]) => (
               <div key={d}>
                 <div className="mb-1 text-xs font-bold text-slate-500">{dayTitle(d)}</div>
-                <ul className="divide-y divide-slate-100 rounded-lg ring-1 ring-slate-100">
+                <ul className="divide-y divide-slate-200 rounded-lg ring-1 ring-slate-100">
                   {list.map((g) => (
                     <li key={g.key} className="px-3 py-2 text-sm">
                       <span className="flex items-baseline gap-2"><b>{g.name}</b><span className="text-xs text-slate-400">No.{g.customerId}</span>{g.entered && <span className="ml-auto text-xs font-semibold text-emerald-600">✔</span>}</span>

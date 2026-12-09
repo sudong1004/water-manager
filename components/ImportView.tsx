@@ -42,8 +42,8 @@ export default function ImportView({ reload, notify }: { reload: () => Promise<v
 
   return (
     <div className="space-y-4 px-4 pt-4">
-      <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-        <h2 className="text-sm font-bold text-sky-800">월별 엑셀 가져오기</h2>
+      <section className="border-t-[1.5px] border-slate-900 pt-3">
+        <h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">월별 엑셀 가져오기</h2>
         <p className="mt-1 text-sm text-slate-500">기존 프로그램에서 받은 .xls / .xlsx 파일을 올리면 <b>관리번호</b>로 기존 고객과 비교합니다. 반영 전에 미리보기로 확인하고, 직접 기록한 <b>수납·이력·특이사항은 그대로 유지</b>됩니다.</p>
         <label className="mt-3 flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed border-sky-300 bg-sky-50 py-8 text-sky-700 active:bg-sky-100">
           <span className="text-3xl">📄</span><span className="mt-1 font-semibold">{busy ? "처리 중…" : "엑셀 파일 선택"}</span>
@@ -65,7 +65,7 @@ export default function ImportView({ reload, notify }: { reload: () => Promise<v
           {pv.errors.length > 0 && (
             <ul className="mt-3 space-y-1 rounded-lg bg-red-50 p-3 text-sm text-red-700">{pv.errors.map((e, i) => <li key={i}>• {e.row}행: {e.message}</li>)}</ul>
           )}
-          <ul className="mt-3 max-h-80 divide-y divide-slate-100 overflow-y-auto">
+          <ul className="mt-3 max-h-80 divide-y divide-slate-200 overflow-y-auto">
             {items.map((i) => (
               <li key={i.id} className="flex items-center gap-2 py-2 text-sm">
                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${badge[i.status][1]}`}>{badge[i.status][0]}</span>
@@ -75,18 +75,18 @@ export default function ImportView({ reload, notify }: { reload: () => Promise<v
             ))}
           </ul>
           <div className="mt-3 flex gap-2">
-            <button onClick={() => setPv(null)} className="flex-1 rounded-xl border border-slate-300 py-3 font-medium text-slate-600">취소</button>
-            <button onClick={apply} disabled={busy || todo === 0} className="flex-[2] rounded-xl bg-sky-700 py-3 font-semibold text-white disabled:opacity-50">
+            <button onClick={() => setPv(null)} className="flex-1 rounded-[10px] border border-slate-200 py-3 font-medium text-slate-600">취소</button>
+            <button onClick={apply} disabled={busy || todo === 0} className="flex-[2] rounded-[10px] bg-sky-700 py-3 font-bold text-white disabled:opacity-50">
               {todo === 0 ? "반영할 변경 없음" : `신규 ${pv.summary.new} · 변경 ${pv.summary.update}건 반영`}
             </button>
           </div>
         </section>
       )}
 
-      <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-        <h2 className="mb-2 text-sm font-bold text-sky-800">가져오기 기록</h2>
+      <section className="border-t-[1.5px] border-slate-900 pt-3">
+        <h2 className="mb-2 text-[15px] font-extrabold tracking-tight text-slate-900">가져오기 기록</h2>
         {logs.length === 0 ? <p className="py-3 text-center text-sm text-slate-400">아직 기록이 없습니다.</p> : (
-          <ul className="divide-y divide-slate-100">{logs.map((l) => (
+          <ul className="divide-y divide-slate-200">{logs.map((l) => (
             <li key={l.id} className="py-2 text-sm">
               <div className="flex justify-between gap-2"><span className="truncate font-medium">{l.fileName}</span><span className="shrink-0 text-xs text-slate-400">{new Date(l.at).toLocaleString("ko-KR")}</span></div>
               <div className="text-xs text-slate-500">신규 {l.added} · 변경 {l.updated} · 동일 {l.unchanged} · 오류 {l.errors}</div>

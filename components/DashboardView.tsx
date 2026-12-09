@@ -54,11 +54,11 @@ function ActivityFeed({ customers, payments, records, open }: { customers: Custo
   const reset = () => setLimit(10);
   const chip = (k: string, label: string) => (
     <button key={k} onClick={() => { setType(k); reset(); }}
-      className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${type === k ? "bg-sky-700 text-white" : "bg-slate-100 text-slate-600"}`}>{label}</button>
+      className={`shrink-0 rounded-full border px-3 py-1.5 text-[13px] ${type === k ? "border-sky-700 bg-sky-700 font-bold text-white" : "border-slate-200 bg-white text-slate-500"}`}>{label}</button>
   );
 
   return (
-    <Card title="🕘 최근 활동" action={<span className="text-xs text-slate-400">{groups.length}곳 · {items.length}건</span>}>
+    <Card title="최근 활동" action={<span className="text-xs text-slate-400">{groups.length}곳 · {items.length}건</span>}>
       <div className="-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1">
         {chip("all", `전체 ${all.length}`)}
         {types.map((t) => chip(t, `${TYPE_ICON[t]} ${t} ${counts.get(t)}`))}
@@ -78,10 +78,10 @@ function ActivityFeed({ customers, payments, records, open }: { customers: Custo
           {Array.from(byDate.entries()).map(([d, list]) => (
             <div key={d}>
               <div className="mb-1 text-xs font-bold text-slate-500">{dayLabel(d)}{dayLabel(d) !== d.slice(5).replace("-", "/") && <span className="ml-1 font-normal text-slate-400">{d.slice(5).replace("-", "/")}</span>}</div>
-              <ul className="divide-y divide-slate-100 rounded-lg ring-1 ring-slate-100">
+              <ul className="divide-y divide-slate-200 border-y border-slate-200">
                 {list.map((g) => (
                   <li key={g.key}>
-                    <button onClick={() => open(g.customerId)} className="block w-full px-3 py-2.5 text-left active:bg-slate-50">
+                    <button onClick={() => open(g.customerId)} className="block w-full py-2.5 text-left active:bg-slate-50">
                       <span className="flex items-baseline gap-2"><span className="truncate font-semibold">{g.name}</span><span className="shrink-0 text-xs text-slate-400">No.{g.customerId}</span></span>
                       <span className="mt-1 block space-y-0.5">
                         {g.lines.map((l, i) => (
@@ -137,7 +137,7 @@ export default function DashboardView({
 
   const Row = ({ id, name, sub, badge }: { id: string; name: string; sub: string; badge: React.ReactNode }) => (
     <li><button onClick={() => open(id)} className="flex w-full items-center gap-2 py-2.5 text-left active:bg-slate-50">
-      <div className="min-w-0 flex-1"><div className="truncate font-medium">{name}</div><div className="truncate text-xs text-slate-500">{sub}</div></div>{badge}
+      <div className="min-w-0 flex-1"><div className="truncate text-base font-bold tracking-tight">{name}</div><div className="truncate text-xs text-slate-500">{sub}</div></div>{badge}
     </button></li>
   );
 
@@ -157,9 +157,9 @@ export default function DashboardView({
       <CallBoard items={curItems} month={month} open={open} onCall={onCall} onMap={onMap} />
 
       {visits.length > 0 && (
-        <Card title={`📅 방문 예정${visits.some((x) => daysLeft(x.v) < 0) ? ` · 지남 ${visits.filter((x) => daysLeft(x.v) < 0).length}` : ""}`}>
+        <Card title={`방문 예정${visits.some((x) => daysLeft(x.v) < 0) ? ` · 지남 ${visits.filter((x) => daysLeft(x.v) < 0).length}` : ""}`}>
           {visits.length === 0 ? <Empty t="예정된 방문이 없습니다. (고객 이력에서 다음 방문일을 정하면 여기 표시)" /> : (
-            <ul className="divide-y divide-slate-100">{visits.slice(0, 8).map(({ c, v }) => (
+            <ul className="divide-y divide-slate-200">{visits.slice(0, 8).map(({ c, v }) => (
               <Row key={c.id} id={c.id} name={c.name} sub={`${v} · ${regionOf(c).sigungu} ${regionOf(c).dong}`}
                 badge={<>
                   <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${dueTone(daysLeft(v))}`}>{dueLabel(daysLeft(v))}</span>
@@ -181,7 +181,7 @@ export function InsightView({ kind, customers, payments, records, open, go }: {
 }) {
   const Row = ({ id, name, sub, badge }: { id: string; name: string; sub: string; badge: React.ReactNode }) => (
     <li><button onClick={() => open(id)} className="flex w-full items-center gap-2 py-2.5 text-left active:bg-slate-50">
-      <div className="min-w-0 flex-1"><div className="truncate font-medium">{name}</div><div className="truncate text-xs text-slate-500">{sub}</div></div>{badge}
+      <div className="min-w-0 flex-1"><div className="truncate text-base font-bold tracking-tight">{name}</div><div className="truncate text-xs text-slate-500">{sub}</div></div>{badge}
     </button></li>
   );
   if (kind === "activity") return <div className="px-4 pt-4"><ActivityFeed customers={customers} payments={payments} records={records} open={open} /></div>;
@@ -192,9 +192,9 @@ export function InsightView({ kind, customers, payments, records, open, go }: {
     const total = debtors.reduce((s, x) => s + x.bal, 0);
     return (
       <div className="px-4 pt-4">
-        <Card title={`💰 미수금 고객 · 총 ${won(total)}`} action={<button onClick={() => go("payments")} className="text-xs text-sky-700">수납 관리</button>}>
+        <Card title={`미수금 고객 · 총 ${won(total)}`} action={<button onClick={() => go("payments")} className="text-xs text-sky-700">수납 관리</button>}>
           {debtors.length === 0 ? <Empty t="미수금이 없습니다. (고객 상세 > 수납 탭에서 청구를 기록하면 계산)" /> : (
-            <ul className="divide-y divide-slate-100">{debtors.map(({ c, bal }) => (
+            <ul className="divide-y divide-slate-200">{debtors.map(({ c, bal }) => (
               <Row key={c.id} id={c.id} name={c.name} sub={`${regionOf(c).sigungu} ${regionOf(c).dong}`} badge={<span className="text-sm font-bold text-red-600">{won(bal)}</span>} />
             ))}</ul>
           )}
@@ -206,8 +206,8 @@ export function InsightView({ kind, customers, payments, records, open, go }: {
     const recent = [...customers].sort((a, b) => b.regDate.localeCompare(a.regDate) || Number(b.id) - Number(a.id)).slice(0, 30);
     return (
       <div className="px-4 pt-4">
-        <Card title="🆕 최근 등록 고객 (30명)">
-          <ul className="divide-y divide-slate-100">{recent.map((c) => (
+        <Card title="최근 등록 고객 (30명)">
+          <ul className="divide-y divide-slate-200">{recent.map((c) => (
             <Row key={c.id} id={c.id} name={c.name} sub={`등록 ${c.regDate} · No.${c.id}`} badge={<span className="text-xs text-slate-500">{regionOf(c).sigungu}</span>} />
           ))}</ul>
         </Card>
@@ -220,7 +220,7 @@ export function InsightView({ kind, customers, payments, records, open, go }: {
   const maxR = Math.max(1, ...regions.map((r) => r[1]));
   return (
     <div className="px-4 pt-4">
-      <Card title="🗺 지역별 고객 수">
+      <Card title="지역별 고객 수">
         <ul className="space-y-1.5">{regions.map(([r, n]) => (
           <li key={r} className="flex items-center gap-2 text-sm">
             <span className="w-28 shrink-0 truncate text-slate-600">{r}</span>

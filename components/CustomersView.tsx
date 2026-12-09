@@ -134,9 +134,9 @@ export default function CustomersView({
               <>
                 <button aria-label="메뉴 닫기" className="fixed inset-0 z-10 cursor-default" onClick={() => setMenu(false)} />
                 <div className="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-xl bg-white text-sm shadow-lg ring-1 ring-slate-200">
-                  <button onClick={() => { setMenu(false); download(); }} className="block w-full px-4 py-3 text-left text-slate-700 active:bg-slate-100">📄 CSV 내려받기</button>
-                  <button onClick={() => { setMenu(false); onImport(); }} className="block w-full border-t border-slate-100 px-4 py-3 text-left text-slate-700 active:bg-slate-100">📥 가져오기 · 백업</button>
-                  <button onClick={() => { setMenu(false); onTrash(); }} className="block w-full border-t border-slate-100 px-4 py-3 text-left text-slate-700 active:bg-slate-100">🗑 휴지통{trashCount > 0 ? ` (${trashCount})` : ""}</button>
+                  <button onClick={() => { setMenu(false); download(); }} className="block w-full px-4 py-3 text-left text-slate-700 active:bg-slate-100">CSV 내려받기</button>
+                  <button onClick={() => { setMenu(false); onImport(); }} className="block w-full border-t border-slate-100 px-4 py-3 text-left text-slate-700 active:bg-slate-100">가져오기 · 백업</button>
+                  <button onClick={() => { setMenu(false); onTrash(); }} className="block w-full border-t border-slate-100 px-4 py-3 text-left text-slate-700 active:bg-slate-100">휴지통{trashCount > 0 ? ` (${trashCount})` : ""}</button>
                 </div>
               </>
             )}
@@ -156,7 +156,7 @@ export default function CustomersView({
             const visit = visitOf(c.id);
             return (
               <li key={c.id} className="contents">
-                {header && <div className="col-span-full -mb-1 mt-1 text-sm font-bold text-sky-800">📍 {header}</div>}
+                {header && <div className="col-span-full -mb-1 mt-1 text-sm font-bold text-sky-800">{header}</div>}
                 <div className="relative border-b border-slate-200 transition active:bg-slate-100/60">
                   <button onClick={() => open(c.id)} className="block w-full py-3.5 pr-14 text-left">
                     <div className="flex items-center gap-2">
@@ -199,7 +199,7 @@ export default function CustomersView({
             <div className="flex items-center justify-between"><span className="text-sm font-semibold">미수금 있는 고객만</span>
               <button onClick={() => setDebtOnly(!debtOnly)} role="switch" aria-checked={debtOnly} className={`h-7 w-12 rounded-full p-0.5 transition ${debtOnly ? "bg-sky-700" : "bg-slate-300"}`}><span className={`block h-6 w-6 rounded-full bg-white shadow transition ${debtOnly ? "translate-x-5" : ""}`} /></button></div>
             <div><span className="mb-1 block text-xs font-semibold text-slate-500">주소 표기</span><AddrToggle /></div>
-            <button onClick={() => setFsheet(false)} className="w-full rounded-xl bg-sky-700 py-3 font-semibold text-white active:bg-sky-800">{shown.length}명 보기</button>
+            <button onClick={() => setFsheet(false)} className="w-full rounded-[10px] bg-sky-700 py-3 font-bold text-white active:bg-sky-800">{shown.length}명 보기</button>
           </div>
         </div>
       )}

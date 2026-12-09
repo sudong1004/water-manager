@@ -15,8 +15,8 @@ export default function CheckView({ customers, records, open, reload, notify }: 
     <div className="space-y-3 px-4 pt-4">
       <BackupPanel reload={reload} notify={notify} />
 
-      <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-        <h2 className="text-sm font-bold text-sky-800">🔍 데이터 점검</h2>
+      <section className="border-t-[1.5px] border-slate-900 pt-3">
+        <h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">데이터 점검</h2>
         <p className="mt-1 text-sm text-slate-500">확인이 필요한 의심 사례를 모았습니다. 이 화면은 보기만 하며 데이터를 바꾸지 않습니다. 고객을 눌러 직접 확인하고 고치세요.</p>
         <div className="mt-3 flex flex-wrap gap-1.5">
           <button onClick={() => setKind("all")} className={`rounded-full px-3 py-1.5 text-sm font-medium ${kind === "all" ? "bg-sky-700 text-white" : "bg-slate-100 text-slate-600"}`}>전체 {issues.length}</button>
@@ -33,7 +33,7 @@ export default function CheckView({ customers, records, open, reload, notify }: 
         <ul className="space-y-2">
           {shown.map((i, n) => (
             <li key={i.customerId + i.kind + n}>
-              <button onClick={() => open(i.customerId)} className="flex w-full items-start gap-3 rounded-xl bg-white p-3 text-left shadow-sm ring-1 ring-slate-200 active:bg-slate-50">
+              <button onClick={() => open(i.customerId)} className="flex w-full items-start gap-3 border-b border-slate-200 py-3 text-left active:bg-slate-50">
                 <span className="text-lg">{ISSUE_LABEL[i.kind].icon}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{i.name} <span className="text-xs text-slate-400">#{i.customerId}</span></span>

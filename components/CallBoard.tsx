@@ -177,7 +177,7 @@ function ResultSheet({ c, month, onClose, onSave }: { c: Customer; month: string
           <button disabled={busy} onClick={() => run("부재중")} className="rounded-[10px] border border-slate-200 py-3 text-sm font-bold active:bg-slate-50 disabled:opacity-50">부재중<span className="block text-xs font-normal text-slate-500">{tries + 1}회째 · 전화할 곳에 남김</span></button>
           <button disabled={busy} onClick={() => run("보류")} className="rounded-[10px] border border-slate-200 py-3 text-sm font-bold active:bg-slate-50 disabled:opacity-50">보류<span className="block text-xs font-normal text-slate-500">이번 달은 건너뜀</span></button>
         </div>
-        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="메모 (예: 오후만 가능)" maxLength={60} className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="메모 (예: 오후만 가능)" maxLength={60} className="w-full rounded-[10px] border border-slate-200 px-3 py-2.5 text-sm" />
         <button onClick={onClose} className="w-full py-2 text-sm text-slate-500">닫기 (기록하지 않음)</button>
       </div>
     </div>

@@ -16,8 +16,8 @@ function Field({ label, children, className = "" }: { label: string; children: R
 }
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-      <h3 className="mb-3 text-sm font-semibold text-sky-800">{title}</h3>
+    <section className="border-t-[1.5px] border-slate-900 pt-3">
+      <h3 className="mb-3 text-[15px] font-extrabold tracking-tight text-slate-900">{title}</h3>
       <div className="grid grid-cols-2 gap-3">{children}</div>
     </section>
   );
@@ -47,7 +47,7 @@ export default function CustomerForm({
 
   return (
     <form onSubmit={submit} className="flex h-full flex-col">
-      <div className="flex-1 space-y-4 overflow-y-auto bg-slate-100 p-4">
+      <div className="flex-1 space-y-4 overflow-y-auto bg-white p-4">
         <Section title="기본 정보">
           <Field label="관리번호 (비우면 자동)">{text("id", { inputMode: "numeric", placeholder: "자동 부여" })}</Field>
           <Field label="등록일자" className="col-span-2 min-[440px]:col-span-1">{text("regDate", { type: "date" })}</Field>
@@ -88,9 +88,9 @@ export default function CustomerForm({
           </Field>
         </Section>
 
-        <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+        <section className="border-t-[1.5px] border-slate-900 pt-3">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-sky-800">필터 교환 관리</h3>
+            <h3 className="text-[15px] font-extrabold tracking-tight text-slate-900">필터 교환 관리</h3>
             <button type="button" className="rounded-lg bg-sky-50 px-3 py-1.5 text-sm font-medium text-sky-700 active:bg-sky-100"
               onClick={() => set("filters", [...c.filters, { name: "", cycleDays: 121, lastChange: todayStr() }])}>+ 필터 추가</button>
           </div>
@@ -143,8 +143,8 @@ export default function CustomerForm({
       <div className="border-t border-slate-200 bg-white px-4 pt-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.5rem))]">
         {err && <p className="mb-2 text-sm text-red-600">{err}</p>}
         <div className="flex gap-3">
-          <button type="button" onClick={onCancel} className="flex-1 rounded-2xl border border-slate-300 py-3.5 font-medium text-slate-700 active:bg-slate-50">취소</button>
-          <button type="submit" disabled={saving} className="flex-[2] rounded-2xl bg-sky-700 py-3.5 font-semibold text-white active:bg-sky-800 disabled:opacity-60">
+          <button type="button" onClick={onCancel} className="flex-1 rounded-[10px] border border-slate-200 py-3.5 font-medium text-slate-700 active:bg-slate-50">취소</button>
+          <button type="submit" disabled={saving} className="flex-[2] rounded-[10px] bg-sky-700 py-3.5 font-bold text-white active:bg-sky-800 disabled:opacity-60">
             {saving ? "저장 중…" : isNew ? "등록하기" : "저장하기"}
           </button>
         </div>

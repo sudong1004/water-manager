@@ -32,8 +32,8 @@ export default function PaymentsView({ customers, payments, open }: { customers:
           </div>
           {list.length === 0 ? <p className="py-16 text-center text-slate-400">이 달의 기록이 없습니다.<br /><span className="text-xs">고객 상세 → 수납 탭에서 기록하세요.</span></p> : (
             <ul className="mt-3 space-y-2">{list.map((p) => (
-              <li key={p.id}><button onClick={() => open(p.customerId)} className="flex w-full items-center gap-3 rounded-xl bg-white p-3 text-left shadow-sm ring-1 ring-slate-200 active:bg-slate-50">
-                <div className="min-w-0 flex-1"><div className="truncate font-medium">{name(p.customerId)}</div><div className="truncate text-xs text-slate-500">{p.date} · {p.kind} · {p.method}{p.memo && ` · ${p.memo}`}</div></div>
+              <li key={p.id}><button onClick={() => open(p.customerId)} className="flex w-full items-center gap-3 border-b border-slate-200 py-3 text-left active:bg-slate-50">
+                <div className="min-w-0 flex-1"><div className="truncate text-base font-bold tracking-tight">{name(p.customerId)}</div><div className="truncate text-xs text-slate-500">{p.date} · {p.kind} · {p.method}{p.memo && ` · ${p.memo}`}</div></div>
                 <div className={`font-bold ${p.kind === "수납" ? "text-emerald-600" : "text-amber-700"}`}>{won(p.amount)}</div>
               </button></li>
             ))}</ul>
@@ -43,8 +43,8 @@ export default function PaymentsView({ customers, payments, open }: { customers:
         <p className="py-16 text-center text-slate-400">미수금이 있는 고객이 없습니다.</p>
       ) : (
         <ul className="mt-3 space-y-2">{debtors.map(({ c, bal }) => (
-          <li key={c.id}><button onClick={() => open(c.id)} className="flex w-full items-center gap-3 rounded-xl bg-white p-3 text-left shadow-sm ring-1 ring-slate-200 active:bg-slate-50">
-            <div className="min-w-0 flex-1"><div className="truncate font-medium">{c.name}</div><div className="truncate text-xs text-slate-500">{regionOf(c).sigungu} {regionOf(c).dong} · {c.mobile1 || c.tel1}</div></div>
+          <li key={c.id}><button onClick={() => open(c.id)} className="flex w-full items-center gap-3 border-b border-slate-200 py-3 text-left active:bg-slate-50">
+            <div className="min-w-0 flex-1"><div className="truncate text-base font-bold tracking-tight">{c.name}</div><div className="truncate text-xs text-slate-500">{regionOf(c).sigungu} {regionOf(c).dong} · {c.mobile1 || c.tel1}</div></div>
             <div className="font-bold text-red-600">{won(bal)}</div>
           </button></li>
         ))}</ul>

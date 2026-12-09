@@ -133,7 +133,7 @@ export default function CustomerDetail({
           {c.filters.length === 0 && <p className="text-sm text-slate-400">등록된 필터가 없습니다.</p>}
           {rep && (
             <div ref={repBox} className="mb-3 space-y-2 rounded-xl bg-sky-50 p-3 ring-1 ring-sky-200">
-              <p className="text-sm font-semibold text-sky-800">{rep.target.map((i) => c.filters[i]?.name).filter(Boolean).join(", ")} 교환</p>
+              <p className="text-[15px] font-extrabold tracking-tight text-slate-900">{rep.target.map((i) => c.filters[i]?.name).filter(Boolean).join(", ")} 교환</p>
               <div className="flex flex-wrap gap-1.5">
                 {[["오늘", todayStr()], ["어제", addDays(todayStr(), -1)], ...(visitDay && visitDay !== addDays(todayStr(), -1) ? [["방문일", visitDay]] : [])].map(([l, v]) => (
                   <button key={l} type="button" onClick={() => setRep({ ...rep, date: v })} className={`rounded-full px-3 py-1.5 text-sm font-medium ${rep.date === v ? "bg-sky-700 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200"}`}>{l}</button>
@@ -144,8 +144,8 @@ export default function CustomerDetail({
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200" /></label>
               {repErr && <p className="rounded-lg bg-red-50 p-2.5 text-sm font-medium text-red-700">⚠ {repErr}</p>}
               <div className="flex gap-2">
-                <button onClick={() => { setRep(null); setRepErr(""); }} disabled={repBusy} className="flex-1 rounded-xl border border-slate-300 bg-white py-2.5 text-sm font-medium text-slate-600">취소</button>
-                <button onClick={confirmRep} disabled={repBusy || !rep.date} className="flex-[2] rounded-xl bg-sky-700 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{repBusy ? "저장 중…" : "교환 완료"}</button>
+                <button onClick={() => { setRep(null); setRepErr(""); }} disabled={repBusy} className="flex-1 rounded-[10px] border border-slate-200 bg-white py-2.5 text-sm font-medium text-slate-600">취소</button>
+                <button onClick={confirmRep} disabled={repBusy || !rep.date} className="flex-[2] rounded-[10px] bg-sky-700 py-2.5 text-sm font-bold text-white disabled:opacity-60">{repBusy ? "저장 중…" : "교환 완료"}</button>
               </div>
             </div>
           )}
@@ -183,7 +183,7 @@ export default function CustomerDetail({
 
         <section className="border-t-[1.5px] border-slate-900 pt-3">
           <h3 className="mb-1 text-[15px] font-extrabold tracking-tight text-slate-900">기본 정보</h3>
-          <dl className="divide-y divide-slate-100">
+          <dl className="divide-y divide-slate-200">
             <Row label="관리번호" value={c.id} />
             <Row label="등록일자" value={c.regDate} />
             <Row label="고객정보" value={c.contactPerson} />
@@ -202,7 +202,7 @@ export default function CustomerDetail({
 
         <section className="border-t-[1.5px] border-slate-900 pt-3">
           <h3 className="mb-1 text-[15px] font-extrabold tracking-tight text-slate-900">제품 · 계약</h3>
-          <dl className="divide-y divide-slate-100">
+          <dl className="divide-y divide-slate-200">
             <Row label="모델명" value={c.model} />
             <Row label="모터명" value={c.motor} />
             <Row label="제품번호" value={c.productNo} />
@@ -223,13 +223,13 @@ export default function CustomerDetail({
                 <textarea autoFocus rows={3} value={memoDraft} onChange={(e) => setMemoDraft(e.target.value)} placeholder="특이사항을 적으면 날짜와 함께 메모 맨 아래에 추가됩니다"
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200" />
                 <div className="flex gap-2">
-                  <button onClick={() => setMemoDraft(null)} disabled={memoBusy} className="flex-1 rounded-xl border border-slate-300 bg-white py-2.5 text-sm font-medium text-slate-600">취소</button>
-                  <button disabled={memoBusy || !memoDraft.trim()} onClick={saveMemo} className="flex-[2] rounded-xl bg-sky-700 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{memoBusy ? "저장 중…" : "메모에 추가"}</button>
+                  <button onClick={() => setMemoDraft(null)} disabled={memoBusy} className="flex-1 rounded-[10px] border border-slate-200 bg-white py-2.5 text-sm font-medium text-slate-600">취소</button>
+                  <button disabled={memoBusy || !memoDraft.trim()} onClick={saveMemo} className="flex-[2] rounded-[10px] bg-sky-700 py-2.5 text-sm font-bold text-white disabled:opacity-60">{memoBusy ? "저장 중…" : "메모에 추가"}</button>
                 </div>
               </div>
             )}
             {!(c.note1 || c.note2 || c.ref1 || c.ref2 || c.memo) && memoDraft === null && <p className="text-sm text-slate-400">메모가 없습니다.</p>}
-            <dl className="divide-y divide-slate-100">
+            <dl className="divide-y divide-slate-200">
               <Row label="비고 1" value={c.note1} />
               <Row label="비고 2" value={c.note2} />
               <Row label="참고 1" value={c.ref1} />
