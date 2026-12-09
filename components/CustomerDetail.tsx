@@ -16,7 +16,7 @@ const I = {
 function Action({ icon, label, href, tone, external }: { icon: React.ReactNode; label: string; href: string; tone: string; external?: boolean }) {
   return (
     <a href={href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} className="flex flex-col items-center gap-1.5 text-xs font-semibold text-slate-700 active:opacity-70">
-      <span className={`grid h-12 w-12 place-items-center rounded-2xl ${tone}`}>{icon}</span>
+      <span className={`grid h-12 w-12 place-items-center rounded-full ${tone}`}>{icon}</span>
       <span className="whitespace-nowrap">{label}</span>
     </a>
   );
@@ -85,37 +85,37 @@ export default function CustomerDetail({
   const roadAddr = roadFull(c);
   return (
     <div className="flex h-full flex-col">
-      <div className="flex border-b border-slate-200 bg-white">
-        {([["info", "정보"], ["pay", `수납${bal ? " ●" : ""}`], ["rec", `이력 ${records.length}`]] as const).map(([k, l]) => (
+      <div className="flex border-b border-slate-200 bg-white px-4">
+        {([["info", "정보"], ["pay", "수납"], ["rec", `이력 ${records.length}`]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)}
-            className={`flex-1 border-b-2 py-3 text-sm font-semibold ${tab === k ? "border-sky-700 text-sky-700" : "border-transparent text-slate-500"}`}>{l}</button>
+            className={`flex-1 border-b-2 py-3 text-sm ${tab === k ? "border-slate-900 font-extrabold text-slate-900" : "border-transparent font-semibold text-slate-500"}`}>{l}{k === "pay" && bal > 0 && <span className="ml-1 align-middle text-[8px] text-red-500" aria-label="미수금 있음">●</span>}</button>
         ))}
       </div>
       {tab === "pay" && <PaymentsTab customerId={c.id} monthlyFee={c.monthlyFee} payments={payments} onSaved={onPaymentSaved} onRemoved={onPaymentRemoved} notify={notify} />}
       {tab === "rec" && <RecordsTab customerId={c.id} records={records} notify={notify} onVisit={onVisit} onSaved={onRecordSaved} onRemoved={onRecordRemoved} />}
       {tab === "info" && (<>
-      <div className="flex-1 space-y-4 overflow-y-auto bg-slate-100 p-4">
+      <div className="flex-1 space-y-5 overflow-y-auto bg-white p-4">
         <div className="flex flex-wrap items-center gap-2">
-          {nextDue(c) && <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${dueTone(nextDue(c)!.left)}`}>다음 교환 {nextDue(c)!.filter.name} {nextDue(c)!.date.slice(5).replace("-", "/")} · {dueLabel(nextDue(c)!.left)}</span>}
+          {nextDue(c) && <span className={`rounded px-2 py-1 text-xs font-bold ${dueTone(nextDue(c)!.left)}`}>다음 교환 {nextDue(c)!.filter.name} {nextDue(c)!.date.slice(5).replace("-", "/")} · {dueLabel(nextDue(c)!.left)}</span>}
           <span className="text-xs text-slate-500">No.{c.id} · {c.mgmtType || "-"}{c.monthlyFee ? ` · 월 ${won(c.monthlyFee)}` : ""} · 등록 {c.regDate}</span>
         </div>
         {(bal > 0 || visit) && (
           <div className="flex flex-wrap gap-2">
             {bal > 0 && <button onClick={() => setTab("pay")} className="rounded-full bg-red-100 px-3 py-1.5 text-sm font-semibold text-red-700">미수금 {won(bal)}</button>}
-            {visit && <button onClick={() => setTab("rec")} className="rounded-full bg-violet-100 px-3 py-1.5 text-sm font-semibold text-violet-700">방문 예정 {visit} ({dueLabel(daysLeft(visit))})</button>}
+            {visit && <button onClick={() => setTab("rec")} className="rounded-full border border-sky-700 bg-white px-3 py-1.5 text-sm font-semibold text-sky-700">방문 예정 {visit} ({dueLabel(daysLeft(visit))})</button>}
           </div>
         )}
-        <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+        <section>
           <div className="mb-3 grid grid-cols-4 gap-2">
             {phones[0] ? <Action icon={I.phone} label="전화" href={`tel:${phones[0].replace(/[^\d+]/g, "")}`} tone="bg-sky-700 text-white" /> : <span />}
-            {phones[0] ? <Action icon={I.msg} label="문자" href={`sms:${phones[0].replace(/[^\d+]/g, "")}`} tone="bg-slate-100 text-sky-700" /> : <span />}
-            {addr ? <Action icon={I.nav} label="네이버" external href={`https://map.naver.com/p/search/${encodeURIComponent(roadAddr || addr)}`} tone="bg-emerald-50 text-emerald-700" /> : <span />}
-            {addr ? <Action icon={I.nav} label="카카오" external href={`https://map.kakao.com/link/search/${encodeURIComponent(roadAddr || addr)}`} tone="bg-yellow-50 text-yellow-700" /> : <span />}
+            {phones[0] ? <Action icon={I.msg} label="문자" href={`sms:${phones[0].replace(/[^\d+]/g, "")}`} tone="border border-slate-200 bg-white text-slate-800" /> : <span />}
+            {addr ? <Action icon={I.nav} label="네이버" external href={`https://map.naver.com/p/search/${encodeURIComponent(roadAddr || addr)}`} tone="border border-slate-200 bg-white text-slate-800" /> : <span />}
+            {addr ? <Action icon={I.nav} label="카카오" external href={`https://map.kakao.com/link/search/${encodeURIComponent(roadAddr || addr)}`} tone="border border-slate-200 bg-white text-slate-800" /> : <span />}
           </div>
           {phones.length > 0 && (
-            <ul className="mb-3 divide-y divide-slate-100 rounded-xl bg-slate-50 ring-1 ring-slate-100">
+            <ul className="mb-1 divide-y divide-slate-200 border-y border-slate-200">
               {phones.map((p, i) => (
-                <li key={p}><a href={`tel:${p.replace(/[^\d+]/g, "")}`} className="flex items-center justify-between px-3 py-2.5 text-sm active:bg-slate-100">
+                <li key={p}><a href={`tel:${p.replace(/[^\d+]/g, "")}`} className="flex items-center justify-between py-2.5 text-sm active:bg-slate-100/60">
                   <span className="text-slate-500">{[c.mobile1, c.mobile2].includes(p) ? "휴대폰" : "일반 전화"}{phones.filter((x) => x === p).length > 1 ? ` ${i + 1}` : ""}</span>
                   <b className="font-semibold tabular-nums text-sky-700">{p}</b></a></li>
               ))}
@@ -123,11 +123,11 @@ export default function CustomerDetail({
           )}
         </section>
 
-        <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+        <section className="border-t-[1.5px] border-slate-900 pt-3">
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-sky-800">필터 교환</h3>
+            <h3 className="text-[15px] font-extrabold tracking-tight text-slate-900">필터 교환</h3>
             {allPick.length > 0 && (
-              <button onClick={() => setSel(picks.length === allPick.length ? [] : allPick)} className="rounded-lg bg-sky-50 px-3 py-1.5 text-sm font-medium text-sky-700 active:bg-sky-100">{picks.length === allPick.length ? "선택 해제" : "전체 선택"}</button>
+              <button onClick={() => setSel(picks.length === allPick.length ? [] : allPick)} className="px-1 py-1.5 text-[13px] font-semibold text-sky-700 active:opacity-60">{picks.length === allPick.length ? "선택 해제" : "전체 선택"}</button>
             )}
           </div>
           {c.filters.length === 0 && <p className="text-sm text-slate-400">등록된 필터가 없습니다.</p>}
@@ -149,7 +149,7 @@ export default function CustomerDetail({
               </div>
             </div>
           )}
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-slate-200 border-b border-slate-200">
             {c.filters.map((f, i) => {
               const d = dueDate(f);
               const left = d ? daysLeft(d) : null;
@@ -159,7 +159,7 @@ export default function CustomerDetail({
                 <li key={i} className="flex items-center gap-3 py-3">
                   {pickable ? (
                     <button onClick={() => toggle(i)} role="checkbox" aria-checked={on} aria-label={`${f.name} 선택`}
-                      className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border-2 ${on ? "border-sky-700 bg-sky-700 text-white" : "border-slate-300 bg-white"}`}>
+                      className={`grid h-6 w-6 shrink-0 place-items-center rounded-[5px] border-2 ${on ? "border-sky-700 bg-sky-700 text-white" : "border-slate-400 bg-white"}`}>
                       {on && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>}
                     </button>
                   ) : <span className="h-6 w-6 shrink-0" />}
@@ -173,7 +173,7 @@ export default function CustomerDetail({
                     <button onClick={() => { setTab("rec"); notify("오늘 교환 처리된 필터입니다. 날짜가 틀렸다면 '필터교체' 기록의 [수정]에서 날짜를 바꾸세요."); }}
                       className="shrink-0 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200 active:bg-emerald-100">✓ 교환완료</button>
                   ) : (
-                    left !== null && <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${dueTone(left)}`}>{dueLabel(left)}</span>
+                    left !== null && <span className={`shrink-0 rounded px-2 py-1 text-xs font-bold ${dueTone(left)}`}>{dueLabel(left)}</span>
                   )}
                 </li>
               );
@@ -181,8 +181,8 @@ export default function CustomerDetail({
           </ul>
         </section>
 
-        <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-          <h3 className="mb-1 text-sm font-semibold text-sky-800">기본 정보</h3>
+        <section className="border-t-[1.5px] border-slate-900 pt-3">
+          <h3 className="mb-1 text-[15px] font-extrabold tracking-tight text-slate-900">기본 정보</h3>
           <dl className="divide-y divide-slate-100">
             <Row label="관리번호" value={c.id} />
             <Row label="등록일자" value={c.regDate} />
@@ -200,8 +200,8 @@ export default function CustomerDetail({
           </dl>
         </section>
 
-        <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-          <h3 className="mb-1 text-sm font-semibold text-sky-800">제품 · 계약</h3>
+        <section className="border-t-[1.5px] border-slate-900 pt-3">
+          <h3 className="mb-1 text-[15px] font-extrabold tracking-tight text-slate-900">제품 · 계약</h3>
           <dl className="divide-y divide-slate-100">
             <Row label="모델명" value={c.model} />
             <Row label="모터명" value={c.motor} />
@@ -213,9 +213,9 @@ export default function CustomerDetail({
         </section>
 
         {(
-          <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+          <section className="border-t-[1.5px] border-slate-900 pt-3">
             <div className="mb-1 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-sky-800">메모</h3>
+              <h3 className="text-[15px] font-extrabold tracking-tight text-slate-900">메모</h3>
               {memoDraft === null && <button onClick={() => setMemoDraft("")} className="rounded-lg bg-sky-50 px-3 py-1.5 text-sm font-medium text-sky-700 active:bg-sky-100">+ 메모 추가</button>}
             </div>
             {memoDraft !== null && (
@@ -240,9 +240,9 @@ export default function CustomerDetail({
         )}
       </div>
       <div className="flex gap-3 border-t border-slate-200 bg-white px-4 pt-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.5rem))]">
-        <button onClick={onEdit} className="flex-1 rounded-2xl border border-slate-300 bg-white py-3.5 font-semibold text-slate-700 active:bg-slate-50">수정</button>
+        <button onClick={onEdit} className="flex-1 rounded-[10px] border border-slate-200 bg-white py-3.5 font-bold text-slate-800 active:bg-slate-50">수정</button>
         {c.filters.length > 0 && (
-          <button onClick={() => openRep(picks)} disabled={picks.length === 0 || !!rep} className="flex-[2] rounded-2xl bg-sky-700 py-3.5 font-semibold text-white active:bg-sky-800 disabled:bg-slate-300">
+          <button onClick={() => openRep(picks)} disabled={picks.length === 0 || !!rep} className="flex-[2] rounded-[10px] bg-sky-700 py-3.5 font-bold text-white active:bg-sky-800 disabled:bg-slate-300">
             {picks.length ? `선택한 ${picks.length}개 교환 완료` : "교환할 필터를 선택하세요"}
           </button>
         )}

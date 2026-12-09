@@ -7,19 +7,10 @@ import type { Customer, Payment, ServiceRecord } from "../lib/types";
 import { buildWorkItems, groupWork, TYPE_ICON } from "../lib/worklog";
 import { addDays, todayStr, balanceOf, daysLeft, dueDate, dueLabel, dueTone, monthOf, nextDue, pendingVisit, regionOf, thisMonth, won } from "../lib/utils";
 
-function Stat({ label, value, sub, tone = "text-slate-900", onClick }: { label: string; value: string | number; sub?: React.ReactNode; tone?: string; onClick?: () => void }) {
-  return (
-    <button onClick={onClick} className="rounded-xl bg-white p-3 text-left shadow-sm ring-1 ring-slate-200 active:bg-slate-50">
-      <div className="text-xs text-slate-500">{label}</div>
-      <div className={`mt-0.5 text-2xl font-bold ${tone}`}>{value}</div>
-      {sub !== undefined && <div className="mt-0.5 text-xs">{sub}</div>}
-    </button>
-  );
-}
 function Card({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-      <div className="mb-2 flex items-center justify-between"><h2 className="text-sm font-bold text-sky-800">{title}</h2>{action}</div>
+    <section className="border-t-[1.5px] border-slate-900 pt-3">
+      <div className="mb-2 flex items-center justify-between"><h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">{title}</h2>{action}</div>
       {children}
     </section>
   );
@@ -151,10 +142,16 @@ export default function DashboardView({
   );
 
   return (
-    <div className="space-y-4 px-4 pt-4">
-      <div className="grid grid-cols-2 gap-2">
-        <Stat label="방문 예정" value={visits.length} tone="text-emerald-700" />
-        <Stat label="전체 고객" value={customers.length} sub={<span className="text-slate-400">이번 달 신규 {newThisMonth}</span>} onClick={() => go("customers")} />
+    <div className="space-y-5 px-4 pt-3">
+      <div className="grid grid-cols-2 border-y border-b-slate-200 border-t-[1.5px] border-t-slate-900">
+        <div className="py-3 pr-3">
+          <div className="text-[11.5px] text-slate-500">방문 예정</div>
+          <div className="text-[28px] font-extrabold leading-tight tracking-tight text-emerald-700 tabular-nums">{visits.length}<small className="ml-0.5 text-xs font-semibold text-slate-500">명</small></div>
+        </div>
+        <button onClick={() => go("customers")} className="border-l border-slate-200 py-3 pl-3 text-left active:bg-slate-50">
+          <div className="text-[11.5px] text-slate-500">전체 고객 · 이번 달 신규 {newThisMonth}</div>
+          <div className="text-[28px] font-extrabold leading-tight tracking-tight tabular-nums">{customers.length}<small className="ml-0.5 text-xs font-semibold text-slate-500">명</small></div>
+        </button>
       </div>
 
       <CallBoard items={curItems} month={month} open={open} onCall={onCall} onMap={onMap} />

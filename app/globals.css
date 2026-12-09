@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+/* 디자인 A 라인형(P45 참고): 얇은 선으로 나누고 큰 숫자, 검정 글자 + 파랑 포인트 하나.
+   (예전 A안 클린 블루에서 카드를 줄이고 선 위주로 바꿈) */
 /* 디자인 A(클린 블루): 포인트색은 파랑 하나, 카드와 배경은 조금 더 또렷하게 분리 */
 @theme {
   --font-sans: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
@@ -9,12 +11,12 @@
   --color-sky-600: var(--color-blue-600); --color-sky-700: var(--color-blue-700); --color-sky-800: var(--color-blue-800);
   --color-sky-900: var(--color-blue-900); --color-sky-950: var(--color-blue-950);
   /* 카드 테두리와 그림자를 살짝 진하게 */
-  --color-slate-200: #d6dde8;
-  --shadow-sm: 0 1px 2px rgb(15 27 45 / 0.07), 0 2px 6px rgb(15 27 45 / 0.05);
+  --color-slate-200: #e4e7ec;
+  --shadow-sm: 0 1px 1px rgb(15 27 45 / 0.03);
 }
 
 html { -webkit-tap-highlight-color: transparent; }
-body { background: #e9eef5; color: #0f1b2d; font-family: var(--font-sans); }
+body { background: #f7f8fa; color: #0e1623; font-family: var(--font-sans); }
 input, select, textarea { font-size: 16px; } /* iOS 확대 방지 */
 
 /* 모바일: 날짜·월 입력칸이 grid 안에서 넘치거나 찌그러지는 문제 보정 (iOS Safari 포함) */

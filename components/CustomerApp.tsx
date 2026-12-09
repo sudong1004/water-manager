@@ -23,6 +23,16 @@ const MORE_PAGES: Tab[] = ["more", "payments", "import", "check", "trash", "acti
 const PAGE_TITLE: Partial<Record<Tab, string>> = { payments: "수납", import: "엑셀 가져오기", check: "점검 · 백업", trash: "휴지통", activity: "최근 활동", debt: "미수금 고객", recent: "최근 등록 고객", regions: "지역별 고객 수" };
 type Mode = { type: "view"; id: string } | { type: "edit"; id: string } | { type: "new" } | null;
 
+const SV = (d: React.ReactNode) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
+const NAV_ICON: Record<string, React.ReactNode> = {
+  home: SV(<path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z" />),
+  customers: SV(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 5a3.5 3.5 0 010 6.5M18 14.8c2 .7 3.2 2.4 3.5 5.2" /></>),
+  map: SV(<><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>),
+  calendar: SV(<><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>),
+  more: <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></svg>,
+};
+const REFRESH_ICON = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 5v6h-6" /></svg>;
+
 const TABS: { k: Tab; icon: string; label: string }[] = [
   { k: "home", icon: "🏠", label: "홈" },
   { k: "customers", icon: "👥", label: "고객" },
@@ -243,19 +253,19 @@ export default function CustomerApp() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-6xl pb-32 sm:pb-10">
+    <div className="mx-auto min-h-dvh max-w-6xl pb-24 sm:pb-10">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="flex items-center justify-between gap-2 px-4 py-3">
-          <h1 className="min-w-0 truncate text-base font-bold text-sky-800 sm:text-lg">💧 정수기 고객관리</h1>
+          <h1 className="min-w-0 truncate text-[15px] font-extrabold tracking-tight text-slate-900 sm:text-lg">정수기 고객관리</h1>
           <nav className="hidden gap-1 sm:flex">
             {TABS.map((t) => (
               <button key={t.k} onClick={() => { if (t.k === "map") setMapOnly(null); setTab(t.k); }} className={`rounded-lg px-4 py-2 text-sm font-semibold ${(MORE_PAGES.includes(tab) ? "more" : tab) === t.k ? "bg-sky-700 text-white" : "text-slate-600 hover:bg-slate-100"}`}>{t.icon} {t.label}</button>
             ))}
           </nav>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button onClick={refresh} disabled={refreshing} title="새로고침" aria-label="새로고침" className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-600 active:bg-slate-50 disabled:opacity-50"><span className={refreshing ? "inline-block animate-spin" : ""}>🔄</span></button>
+            <button onClick={refresh} disabled={refreshing} title="새로고침" aria-label="새로고침" className="grid h-9 w-9 place-items-center rounded-[10px] border border-slate-200 bg-white text-slate-800 active:bg-slate-50 disabled:opacity-50"><span className={refreshing ? "inline-block animate-spin" : ""}>{REFRESH_ICON}</span></button>
             {USE_SUPABASE && (
-              <button onClick={logout} title={email} className="whitespace-nowrap rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-medium text-slate-600 active:bg-slate-50">로그아웃</button>
+              <button onClick={logout} title={email} className="h-9 whitespace-nowrap rounded-[10px] border border-slate-200 bg-white px-2.5 text-sm font-medium text-slate-600 active:bg-slate-50">로그아웃</button>
             )}
           </div>
         </div>
@@ -289,12 +299,16 @@ export default function CustomerApp() {
       )}
 
       {/* 모바일 하단 메뉴 */}
-      <nav className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto grid max-w-md grid-cols-5 gap-1 rounded-[28px] bg-white/95 p-1.5 shadow-[0_10px_30px_rgba(15,23,42,0.18)] ring-1 ring-slate-200 backdrop-blur sm:hidden">
-        {TABS.map((t) => (
-          <button key={t.k} onClick={() => { if (t.k === "map") setMapOnly(null); setTab(t.k); }} className={`flex flex-col items-center gap-0.5 rounded-[22px] py-2 text-[11px] font-semibold transition-colors ${(MORE_PAGES.includes(tab) ? "more" : tab) === t.k ? "bg-sky-100 text-sky-800" : "text-slate-400 active:bg-slate-100"}`}>
-            <span className="text-xl leading-none">{t.icon}</span>{t.label}
-          </button>
-        ))}
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-slate-200 bg-white/95 px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur sm:hidden">
+        {TABS.map((t) => {
+          const on = (MORE_PAGES.includes(tab) ? "more" : tab) === t.k;
+          return (
+            <button key={t.k} onClick={() => { if (t.k === "map") setMapOnly(null); setTab(t.k); }} aria-current={on ? "page" : undefined}
+              className={`flex flex-col items-center gap-0.5 py-1 text-[11px] active:opacity-70 ${on ? "font-extrabold text-sky-700" : "font-medium text-slate-500"}`}>
+              {NAV_ICON[t.k]}{t.label}
+            </button>
+          );
+        })}
       </nav>
 
       {mode && (

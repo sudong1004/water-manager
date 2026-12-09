@@ -35,12 +35,12 @@ export default function PaymentsTab({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex-1 space-y-3 overflow-y-auto bg-slate-100 p-4">
-        <div className="grid grid-cols-3 gap-2 text-center">
-          {[["수납 합계", won(sumBy(payments, "수납")), "text-emerald-600"], ["청구 합계", won(sumBy(payments, "청구")), "text-slate-800"], ["미수금", won(bal), bal ? "text-red-600" : "text-slate-400"]].map(([l, v, t]) => (
-            <div key={l} className="rounded-xl bg-white p-2.5 shadow-sm ring-1 ring-slate-200">
-              <div className="text-[11px] text-slate-500">{l}</div>
-              <div className={`text-sm font-bold ${t}`}>{v}</div>
+      <div className="flex-1 space-y-3 overflow-y-auto bg-white p-4">
+        <div className="grid grid-cols-3 border-y border-b-slate-200 border-t-[1.5px] border-t-slate-900">
+          {[["수납 합계", won(sumBy(payments, "수납")), "text-emerald-600"], ["청구 합계", won(sumBy(payments, "청구")), "text-slate-900"], ["미수금", won(bal), bal ? "text-red-600" : "text-slate-400"]].map(([l, v, t]) => (
+            <div key={l} className="border-l border-slate-200 px-3 py-2.5 first:border-l-0 first:pl-0">
+              <div className="text-[11.5px] text-slate-500">{l}</div>
+              <div className={`text-lg font-extrabold leading-tight tracking-tight tabular-nums ${t}`}>{v}</div>
             </div>
           ))}
         </div>
@@ -74,26 +74,25 @@ export default function PaymentsTab({
         )}
 
         {sorted.length === 0 && !form && <p className="py-10 text-center text-sm text-slate-400">수납·청구 기록이 없습니다.</p>}
-        <ul className="space-y-2">
+        <ul>
           {sorted.map((p) => (
-            <li key={p.id} className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
-              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg ${p.kind === "수납" ? "bg-emerald-50" : "bg-amber-50"}`}>{p.kind === "수납" ? "💰" : "🧾"}</div>
+            <li key={p.id} className="flex items-center gap-3 border-b border-slate-200 py-3">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-x-2">
-                  <span className={`whitespace-nowrap font-bold ${p.kind === "수납" ? "text-emerald-600" : "text-amber-700"}`}>{p.kind === "수납" ? "+" : ""}{won(p.amount)}</span>
+                  <span className={`whitespace-nowrap text-[17px] font-extrabold tabular-nums ${p.kind === "수납" ? "text-emerald-600" : "text-amber-700"}`}>{p.kind === "수납" ? "+" : ""}{won(p.amount)}</span>
                   <span className="whitespace-nowrap text-[13px] text-slate-500">{p.kind} · {p.method}</span>
                 </div>
                 <div className="truncate text-[13px] text-slate-400">{p.date}{p.memo && ` · ${p.memo}`}</div>
               </div>
-              <button onClick={() => setForm(p)} className="rounded-lg px-2 py-1.5 text-sm text-sky-700 active:bg-sky-50">수정</button>
-              <button onClick={() => del(p)} className="rounded-lg px-2 py-1.5 text-sm text-red-600 active:bg-red-50">삭제</button>
+              <button onClick={() => setForm(p)} className="rounded-lg px-2 py-1.5 text-sm font-semibold text-sky-700 active:bg-sky-50">수정</button>
+              <button onClick={() => del(p)} className="rounded-lg px-2 py-1.5 text-sm font-semibold text-red-600 active:bg-red-50">삭제</button>
             </li>
           ))}
         </ul>
       </div>
       {!form && (
         <div className="border-t border-slate-200 bg-white px-4 pt-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.5rem))]">
-          <button onClick={() => setForm(blank())} className="w-full rounded-2xl bg-sky-700 py-3.5 font-semibold text-white active:bg-sky-800">+ 수납 / 청구 기록</button>
+          <button onClick={() => setForm(blank())} className="w-full rounded-[10px] bg-sky-700 py-3.5 font-bold text-white active:bg-sky-800">+ 수납 / 청구 기록</button>
         </div>
       )}
     </div>

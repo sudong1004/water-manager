@@ -91,28 +91,29 @@ export default function CustomersView({
     ...counts.months.map(([m, n]) => ({ k: m, label: monthLabel(m), n })),
     ...(counts.none ? [{ k: "none", label: "교환 정보 없음", n: counts.none }] : []),
   ];
-  const sel = "rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-700 focus:border-sky-500 focus:outline-none";
+  const sel = "rounded-none border-0 border-b border-slate-200 bg-transparent px-0 py-1.5 text-sm text-slate-900 focus:border-sky-600 focus:outline-none";
+  const selBox = "w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-700 focus:border-sky-500 focus:outline-none";
   let lastGroup = "";
   const filterCount = (mgmt ? 1 : 0) + (debtOnly ? 1 : 0);
 
   return (
     <div className="px-4 pt-3">
-      <div className="flex gap-2">
+      <div className="flex items-center gap-2 border-b-[1.5px] border-slate-900">
         <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="이름 · 전화 · 주소 · 번호"
-          className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200" />
-        <button onClick={() => setFsheet(true)} className={`shrink-0 rounded-xl px-4 text-sm font-bold ${filterCount ? "bg-sky-100 text-sky-800 ring-1 ring-sky-300" : "bg-white text-slate-600 ring-1 ring-slate-300"}`}>
+          className="min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-3 text-[15px] focus:outline-none" />
+        <button onClick={() => setFsheet(true)} className={`shrink-0 px-1 py-2 text-[13px] font-extrabold ${filterCount ? "text-sky-700" : "text-slate-900"}`}>
           필터{filterCount ? ` ${filterCount}` : ""}
         </button>
       </div>
       <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1">
         {segs.map((s) => (
-          <button key={s.k} onClick={() => setSeg(s.k)} className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-medium ${seg === s.k ? (s.k === "overdue" ? "bg-red-600 text-white" : "bg-sky-700 text-white") : s.k === "overdue" ? "bg-red-50 text-red-700" : "bg-slate-100 text-slate-600"}`}>
+          <button key={s.k} onClick={() => setSeg(s.k)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] ${seg === s.k ? (s.k === "overdue" ? "border-red-600 bg-red-600 font-bold text-white" : "border-sky-700 bg-sky-700 font-bold text-white") : s.k === "overdue" ? "border-red-200 bg-white text-red-700" : "border-slate-200 bg-white text-slate-500"}`}>
             {s.label} <span className={seg === s.k ? "opacity-90" : "text-slate-400"}>{s.n}</span>
           </button>
         ))}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2">
         <select className={sel} value={sigungu} onChange={(e) => { setSigungu(e.target.value); setDong(""); }}>
           <option value="">지역 전체</option>
           {sigunguList.map(([n, k]) => <option key={n} value={n}>{n} ({k})</option>)}
@@ -128,7 +129,7 @@ export default function CustomersView({
         </select>
         <span className="ml-auto flex items-center gap-2 text-sm text-slate-500">{shown.length}명
           <span className="relative">
-            <button onClick={() => setMenu(!menu)} aria-label="더보기" className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-600 active:bg-slate-50">⋯</button>
+            <button onClick={() => setMenu(!menu)} aria-label="더보기" className="rounded-[10px] border border-slate-200 bg-white px-3 py-1.5 text-sm font-bold text-slate-600 active:bg-slate-50">⋯</button>
             {menu && (
               <>
                 <button aria-label="메뉴 닫기" className="fixed inset-0 z-10 cursor-default" onClick={() => setMenu(false)} />
@@ -146,7 +147,7 @@ export default function CustomersView({
       {shown.length === 0 ? (
         <p className="py-20 text-center text-slate-400">{customers.length === 0 ? "등록된 고객이 없습니다." : "검색 결과가 없습니다."}</p>
       ) : (
-        <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-1 grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map(({ c, due, rg }) => {
             const group = sort === "region" ? `${rg.sigungu} ${rg.dong}`.trim() : "";
             const header = group && group !== lastGroup ? group : "";
@@ -156,11 +157,11 @@ export default function CustomersView({
             return (
               <li key={c.id} className="contents">
                 {header && <div className="col-span-full -mb-1 mt-1 text-sm font-bold text-sky-800">📍 {header}</div>}
-                <div className="relative rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition active:bg-slate-50">
-                  <button onClick={() => open(c.id)} className="block w-full p-4 pr-[4.5rem] text-left">
+                <div className="relative border-b border-slate-200 transition active:bg-slate-100/60">
+                  <button onClick={() => open(c.id)} className="block w-full py-3.5 pr-14 text-left">
                     <div className="flex items-center gap-2">
-                      <span className="truncate text-base font-semibold">{c.name}{c.contactPerson && <span className="ml-1.5 text-sm font-normal text-slate-500">({c.contactPerson})</span>}</span>
-                      {due && <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${dueTone(due.left)}`}>{dueLabel(due.left)}</span>}
+                      <span className="truncate text-base font-bold tracking-tight">{c.name}{c.contactPerson && <span className="ml-1.5 text-sm font-normal text-slate-500">({c.contactPerson})</span>}</span>
+                      {due && <span className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-bold ${dueTone(due.left)}`}>{dueLabel(due.left)}</span>}
                     </div>
                     <div className="mt-1 text-[13px] leading-snug text-slate-700"><AddrLines c={c} /></div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[13px]">
@@ -171,13 +172,13 @@ export default function CustomersView({
                     {(bal > 0 || visit) && (
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {bal > 0 && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">미수 {won(bal)}</span>}
-                        {visit && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-700">방문 {visit}</span>}
+                        {visit && <span className="rounded-full border border-sky-700 bg-white px-2 py-0.5 text-xs font-semibold text-sky-700">방문 {visit}</span>}
                       </div>
                     )}
-                    {c.note1 && <div className="mt-2 truncate border-l-[3px] border-slate-200 pl-2 text-xs text-slate-500">{c.note1}</div>}
+                    {c.note1 && <div className="mt-2 truncate border-l-2 border-slate-200 pl-2 text-xs text-slate-500">{c.note1}</div>}
                   </button>
                   {firstPhone(c) && (
-                    <a href={`tel:${firstPhone(c).replace(/[^\d+]/g, "")}`} aria-label={`${c.name} 전화`} className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-sky-100 text-sky-700 active:bg-sky-200"><PhoneIcon /></a>
+                    <a href={`tel:${firstPhone(c).replace(/[^\d+]/g, "")}`} aria-label={`${c.name} 전화`} className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-slate-200 bg-white text-slate-800 active:bg-slate-50"><PhoneIcon /></a>
                   )}
                 </div>
               </li>
@@ -187,12 +188,12 @@ export default function CustomersView({
       )}
       {fsheet && (
         <div className="fixed inset-0 z-40 flex items-end bg-slate-900/40" onClick={() => setFsheet(false)}>
-          <div className="mx-auto w-full max-w-md space-y-4 rounded-t-2xl bg-white px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="mx-auto w-full max-w-md space-y-4 rounded-t-[18px] bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto h-1 w-10 rounded-full bg-slate-200" />
             <div className="flex items-center justify-between"><h3 className="text-base font-bold">필터</h3>
               <button onClick={() => { setMgmt(""); setDebtOnly(false); }} className="text-sm font-semibold text-sky-700">모두 지우기</button></div>
             <label className="block"><span className="mb-1 block text-xs font-semibold text-slate-500">관리방법</span>
-              <select className={sel + " w-full"} value={mgmt} onChange={(e) => setMgmt(e.target.value)}>
+              <select className={selBox} value={mgmt} onChange={(e) => setMgmt(e.target.value)}>
                 <option value="">관리방법 전체</option>{mgmtOptions.map((m) => <option key={m}>{m}</option>)}
               </select></label>
             <div className="flex items-center justify-between"><span className="text-sm font-semibold">미수금 있는 고객만</span>
@@ -203,7 +204,7 @@ export default function CustomersView({
         </div>
       )}
       <button onClick={onNew} aria-label="신규 고객 등록"
-        className="fixed bottom-[6.5rem] right-4 z-10 flex h-14 items-center gap-1.5 rounded-full bg-sky-700 px-5 text-base font-semibold text-white shadow-lg shadow-sky-900/30 active:bg-sky-800 sm:bottom-8 sm:right-8">
+        className="fixed bottom-20 right-4 z-10 flex h-12 items-center gap-1.5 rounded-full bg-sky-700 px-5 text-base font-semibold text-white shadow-lg shadow-sky-900/30 active:bg-sky-800 sm:bottom-8 sm:right-8">
         <span className="text-xl leading-none">＋</span> 신규
       </button>
     </div>

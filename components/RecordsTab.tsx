@@ -51,10 +51,10 @@ export default function RecordsTab({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex-1 space-y-3 overflow-y-auto bg-slate-100 p-4">
+      <div className="flex-1 space-y-3 overflow-y-auto bg-white p-4">
         {visit && (
-          <div className={`space-y-2 rounded-xl p-3 ring-1 ${daysLeft(visit) < 0 ? "bg-red-50 ring-red-200" : "bg-violet-50 ring-violet-200"}`}>
-            <div className={`text-sm font-semibold ${daysLeft(visit) < 0 ? "text-red-700" : "text-violet-700"}`}>
+          <div className={`space-y-2 rounded-xl p-3 ring-1 ${daysLeft(visit) < 0 ? "bg-red-50 ring-red-200" : "bg-sky-50 ring-sky-200"}`}>
+            <div className={`text-sm font-semibold ${daysLeft(visit) < 0 ? "text-red-700" : "text-sky-800"}`}>
               📅 다음 방문 예정 {visit} · {dueLabel(daysLeft(visit))}
             </div>
             <div className="flex gap-2">
@@ -96,9 +96,9 @@ export default function RecordsTab({
         )}
         {records.length === 0 && !form && <p className="py-10 text-center text-sm text-slate-400">방문·상담 이력이 없습니다.</p>}
         {records.length > 0 && visible.length === 0 && !form && <p className="py-6 text-center text-sm text-slate-400">이 종류의 기록이 없습니다.</p>}
-        <ol className="space-y-2">
+        <ol>
           {visible.map((r) => (
-            <li key={r.id} className="rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
+            <li key={r.id} className="border-b border-slate-200 py-3">
               <div className="flex items-center gap-2 text-sm">
                 <span>{ICON[r.type]}</span><span className="font-semibold">{r.type}</span>
                 <span className="text-[13px] text-slate-400">{r.date}</span>
@@ -109,7 +109,7 @@ export default function RecordsTab({
               </div>
               {r.content && <p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-700">{r.content}</p>}
               {r.nextVisit && r !== visitRec && <p className="mt-1 text-xs text-slate-400">↳ 방문 예정 {r.nextVisit} · 처리됨</p>}
-              {r.nextVisit && r === visitRec && <p className="mt-1 text-xs font-medium text-violet-600">↑ 위 예정 카드에서 관리</p>}
+              {r.nextVisit && r === visitRec && <p className="mt-1 text-xs font-medium text-sky-700">↑ 위 예정 카드에서 관리</p>}
             </li>
           ))}
         </ol>
@@ -117,8 +117,8 @@ export default function RecordsTab({
       {!form && (
         <div className="border-t border-slate-200 bg-white px-4 pt-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.5rem))]">
           <div className="flex gap-3">
-            <button onClick={() => setForm({ date: todayStr(), type: "방문예약", content: "", nextVisit: "" })} className="flex-1 rounded-2xl border border-violet-300 bg-violet-50 py-3.5 font-semibold text-violet-700 active:bg-violet-100">📅 방문 예약</button>
-            <button onClick={() => setForm({ date: todayStr(), type: "특이사항", content: "", nextVisit: "" })} className="flex-[1.4] rounded-2xl bg-sky-700 py-3.5 font-semibold text-white active:bg-sky-800">+ 이력 · 특이사항</button>
+            <button onClick={() => setForm({ date: todayStr(), type: "방문예약", content: "", nextVisit: "" })} className="flex-1 rounded-[10px] border border-slate-200 bg-white py-3.5 font-bold text-slate-800 active:bg-slate-50">방문 예약</button>
+            <button onClick={() => setForm({ date: todayStr(), type: "특이사항", content: "", nextVisit: "" })} className="flex-[1.4] rounded-[10px] bg-sky-700 py-3.5 font-bold text-white active:bg-sky-800">+ 이력 · 특이사항</button>
           </div>
         </div>
       )}
