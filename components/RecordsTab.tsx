@@ -5,7 +5,6 @@ import { daysLeft, dueLabel, pendingVisitRecord, todayStr } from "../lib/utils";
 import { api } from "../lib/api";
 
 const inp = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200";
-const ICON: Record<string, string> = { 방문: "🚗", 방문예약: "📅", 필터교체: "🔧", AS: "🛠", 상담: "💬", 민원: "⚠️", 특이사항: "📌" };
 
 export type VisitAct = (customerId: string, act: { type: "done" } | { type: "cancel" }) => Promise<void>;
 
@@ -55,11 +54,11 @@ export default function RecordsTab({
         {visit && (
           <div className={`space-y-2 rounded-xl p-3 ring-1 ${daysLeft(visit) < 0 ? "bg-red-50 ring-red-200" : "bg-sky-50 ring-sky-200"}`}>
             <div className={`text-sm font-semibold ${daysLeft(visit) < 0 ? "text-red-700" : "text-sky-800"}`}>
-              📅 다음 방문 예정 {visit} · {dueLabel(daysLeft(visit))}
+              다음 방문 예정 {visit} · {dueLabel(daysLeft(visit))}
             </div>
             <div className="flex gap-2">
-              <button disabled={vbusy} onClick={() => act({ type: "done" })} className="flex-[2] rounded-lg bg-emerald-600 py-2 text-sm font-semibold text-white active:bg-emerald-700 disabled:opacity-60">✅ 완료 처리</button>
-              <button disabled={vbusy} onClick={() => confirm("방문 예정을 취소할까요?") && act({ type: "cancel" })} className="flex-1 rounded-lg border border-slate-300 bg-white py-2 text-sm font-medium text-slate-500 disabled:opacity-60">✖ 취소</button>
+              <button disabled={vbusy} onClick={() => act({ type: "done" })} className="flex-[2] rounded-lg bg-emerald-600 py-2 text-sm font-semibold text-white active:bg-emerald-700 disabled:opacity-60">완료 처리</button>
+              <button disabled={vbusy} onClick={() => confirm("방문 예정을 취소할까요?") && act({ type: "cancel" })} className="flex-1 rounded-lg border border-slate-200 bg-white py-2 text-sm font-medium text-slate-500 disabled:opacity-60">취소</button>
             </div>
           </div>
         )}
@@ -68,7 +67,7 @@ export default function RecordsTab({
             <div className="flex flex-wrap gap-1.5">
               {RECORD_TYPES.filter((t) => t !== "방문" || form.type === "방문").map((t) => ( // 새 이력에서는 "방문"을 고르지 않음 (기존 방문 이력 수정 시에만 표시)
                 <button type="button" key={t} onClick={() => setForm({ ...form, type: t })}
-                  className={`rounded-full px-3 py-1.5 text-sm font-medium ${form.type === t ? "bg-sky-700 text-white" : "bg-slate-100 text-slate-600"}`}>{ICON[t]} {t}</button>
+                  className={`rounded-full border px-3 py-1.5 text-[13px] ${form.type === t ? "border-sky-700 bg-sky-700 font-bold text-white" : "border-slate-200 bg-white text-slate-500"}`}>{t}</button>
               ))}
             </div>
             <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
@@ -89,8 +88,8 @@ export default function RecordsTab({
         )}
         {records.length > 0 && !form && (
           <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
-            {[["all", `전체 ${records.length}`], ...RECORD_TYPES.filter((t) => typeCount.has(t)).map((t) => [t, `${ICON[t]} ${t} ${typeCount.get(t)}`])].map(([k, l]) => (
-              <button key={k} onClick={() => setFtype(k)} className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${ftype === k ? "bg-sky-700 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200"}`}>{l}</button>
+            {[["all", `전체 ${records.length}`], ...RECORD_TYPES.filter((t) => typeCount.has(t)).map((t) => [t, `${t} ${typeCount.get(t)}`])].map(([k, l]) => (
+              <button key={k} onClick={() => setFtype(k)} className={`shrink-0 rounded-full border px-3 py-1.5 text-[13px] ${ftype === k ? "border-sky-700 bg-sky-700 font-bold text-white" : "border-slate-200 bg-white text-slate-500"}`}>{l}</button>
             ))}
           </div>
         )}
@@ -100,7 +99,7 @@ export default function RecordsTab({
           {visible.map((r) => (
             <li key={r.id} className="border-b border-slate-200 py-3">
               <div className="flex items-center gap-2 text-sm">
-                <span>{ICON[r.type]}</span><span className="font-semibold">{r.type}</span>
+                <span className="text-[15px] font-bold">{r.type}</span>
                 <span className="text-[13px] text-slate-400">{r.date}</span>
                 <span className="ml-auto flex">
                   <button onClick={() => setForm(r)} className="rounded px-2 py-1 text-sm text-sky-700">수정</button>

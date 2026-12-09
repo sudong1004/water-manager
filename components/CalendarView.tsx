@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import type { Customer, Payment, ServiceRecord } from "../lib/types";
 import { RECORD_TYPES } from "../lib/types";
 import { dueDate, pendingVisit, todayStr, addDays, won } from "../lib/utils";
-import { buildWorkItems, groupWork, monthEnd, monthStart, TYPE_ICON, type Group, type WorkItem } from "../lib/worklog";
+import { buildWorkItems, groupWork, monthEnd, monthStart, type Group, type WorkItem } from "../lib/worklog";
 import { api } from "../lib/api";
 
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
@@ -254,7 +254,7 @@ export default function CalendarView({
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {ALL_TYPES.map((t) => (
-            <button key={t} onClick={() => toggleType(t)} className={`rounded-full px-3 py-1.5 text-sm font-semibold ${types.includes(t) ? "bg-sky-700 text-white" : "bg-white text-slate-400 ring-1 ring-slate-200"}`}>{TYPE_ICON[t]} {t}</button>
+            <button key={t} onClick={() => toggleType(t)} className={`rounded-full border px-3 py-1.5 text-[13px] ${types.includes(t) ? "border-sky-700 bg-sky-700 font-bold text-white" : "border-slate-200 bg-white text-slate-400"}`}>{t}</button>
           ))}
         </div>
         <label className="mt-3 flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} className="h-4 w-4" /> PC에 아직 입력 안 한 것만</label>

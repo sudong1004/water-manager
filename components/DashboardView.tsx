@@ -4,7 +4,7 @@ import CallBoard, { type OnCall } from "./CallBoard";
 import type { PlanItem } from "../lib/calls";
 import { useMemo, useState } from "react";
 import type { Customer, Payment, ServiceRecord } from "../lib/types";
-import { buildWorkItems, groupWork, TYPE_ICON } from "../lib/worklog";
+import { buildWorkItems, groupWork } from "../lib/worklog";
 import { addDays, todayStr, balanceOf, daysLeft, dueDate, dueLabel, dueTone, monthOf, nextDue, pendingVisit, regionOf, thisMonth, won } from "../lib/utils";
 
 function Card({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
@@ -61,7 +61,7 @@ function ActivityFeed({ customers, payments, records, open }: { customers: Custo
     <Card title="최근 활동" action={<span className="text-xs text-slate-400">{groups.length}곳 · {items.length}건</span>}>
       <div className="-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1">
         {chip("all", `전체 ${all.length}`)}
-        {types.map((t) => chip(t, `${TYPE_ICON[t]} ${t} ${counts.get(t)}`))}
+        {types.map((t) => chip(t, `${t} ${counts.get(t)}`))}
       </div>
       <div className="mb-2 grid grid-cols-[1fr_auto] gap-2">
         <input value={q} onChange={(e) => { setQ(e.target.value); reset(); }} type="search" placeholder="이름 · 내용"
