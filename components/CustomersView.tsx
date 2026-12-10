@@ -110,7 +110,8 @@ export default function CustomersView({
       <div className="flex items-center gap-2 border-b-[1.5px] border-slate-900">
         <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="이름 · 전화 · 주소 · 번호"
           className="min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-3 text-[15px] focus:outline-none" />
-        <button onClick={() => setFsheet(true)} className={`shrink-0 px-1 py-2 text-[13px] font-extrabold ${filterCount ? "text-sky-700" : "text-slate-900"}`}>
+        <button onClick={() => setFsheet(true)} className={`flex shrink-0 items-center gap-1.5 rounded-[10px] border px-3 py-2 text-sm font-bold ${filterCount ? "border-sky-700 bg-sky-100 text-sky-900" : "border-slate-300 bg-white text-slate-900"}`}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
           필터{filterCount ? ` ${filterCount}` : ""}
         </button>
       </div>
