@@ -109,8 +109,8 @@ export default function CustomerDetail({
           <div className="mb-3 grid grid-cols-4 gap-2">
             {phones[0] ? <Action icon={I.phone} label="전화" href={`tel:${phones[0].replace(/[^\d+]/g, "")}`} tone="bg-sky-700 text-white" /> : <span />}
             {phones[0] ? <Action icon={I.msg} label="문자" href={`sms:${phones[0].replace(/[^\d+]/g, "")}`} tone="border border-slate-200 bg-white text-slate-800" /> : <span />}
-            {addr ? <Action icon={I.nav} label="네이버" external href={`https://map.naver.com/p/search/${encodeURIComponent(roadAddr || addr)}`} tone="border border-slate-200 bg-white text-slate-800" /> : <span />}
-            {addr ? <Action icon={I.nav} label="카카오" external href={`https://map.kakao.com/link/search/${encodeURIComponent(roadAddr || addr)}`} tone="border border-slate-200 bg-white text-slate-800" /> : <span />}
+            {addr ? <Action icon={I.nav} label="네이버" external href={`https://map.naver.com/p/search/${encodeURIComponent(roadAddr || addr)}`} tone="bg-[#03c75a] text-white" /> : <span />}
+            {addr ? <Action icon={I.nav} label="카카오" external href={`https://map.kakao.com/link/search/${encodeURIComponent(roadAddr || addr)}`} tone="bg-[#fee500] text-[#191600]" /> : <span />}
           </div>
           {phones.length > 0 && (
             <ul className="mb-1 divide-y divide-slate-200 border-y border-slate-200">

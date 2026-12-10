@@ -13,7 +13,6 @@ const dow = (d: string) => DOW[new Date(d + "T00:00:00").getDay()];
 const PhoneIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.5.56 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11 11 0 00.56 3.5 1 1 0 01-.25 1z" /></svg>
 );
-const dot = (left: number) => (left < 0 ? "bg-red-500" : "bg-amber-400");
 
 function Pill({ kind, tries, visit }: { kind: CallKind; tries: number; visit?: string }) {
   const base = "shrink-0 whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-bold";
@@ -56,7 +55,7 @@ export default function CallBoard({ items, month, open, onCall, onMap }: {
     const late = d.left < 0;
     const callCls = late ? "bg-sky-700 text-white active:bg-sky-800" : "border border-slate-200 bg-white text-slate-800 active:bg-slate-50";
     return (
-      <li className="flex items-center gap-3 border-b border-slate-200 py-3">
+      <li className={`flex items-center gap-3 border-b border-l-4 border-b-slate-200 py-3 pl-3 ${late ? "border-l-red-500" : "border-l-amber-400"}`}>
         <button onClick={() => open(c.id)} className="min-w-0 flex-1 text-left active:opacity-70">
           <div className="flex items-center gap-2">
             <span className="min-w-0 truncate text-base font-bold tracking-tight">{c.name}</span>
@@ -123,10 +122,10 @@ export default function CallBoard({ items, month, open, onCall, onMap }: {
             return (
               <div key={g}>
                 {by === "region" && (
-                  <button onClick={() => setShut({ ...shut, [g]: !isShut })} className="flex w-full items-center justify-between gap-2 border-b border-slate-200 pb-1.5 pt-4 text-left active:opacity-70">
-                    <span className="text-sm font-extrabold">{g}</span>
+                  <button onClick={() => setShut({ ...shut, [g]: !isShut })} className="mt-3 flex w-full items-center justify-between gap-2 border-l-4 border-sky-700 bg-sky-100 px-3 py-2.5 text-left active:opacity-70">
+                    <span className="text-[15px] font-extrabold text-sky-900">{g}</span>
                     <span className="flex items-center gap-2 text-xs text-slate-500">
-                      {rows.some((x) => needsCall(kind(x))) && <span className="rounded-full border border-slate-200 px-2 py-0.5 font-bold text-slate-600">전화할 곳 {rows.filter((x) => needsCall(kind(x))).length}</span>}
+                      {rows.some((x) => needsCall(kind(x))) && <span className="rounded-full bg-white px-2 py-0.5 font-bold text-sky-800">전화할 곳 {rows.filter((x) => needsCall(kind(x))).length}</span>}
                       {rows.length}곳
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={isShut ? "-rotate-90" : ""} aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
                     </span>

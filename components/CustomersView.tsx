@@ -16,6 +16,14 @@ const Chevron = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
 );
 
+/** 선택 칸 오른쪽에 ▾ 표시 */
+const Pick = ({ children }: { children: React.ReactNode }) => (
+  <span className="relative inline-flex">
+    {children}
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600"><path d="M6 9l6 6 6-6" /></svg>
+  </span>
+);
+
 export default function CustomersView({
   customers, balances, records, initialSeg, open, onImport, onNew, trashCount, onTrash,
 }: {
@@ -91,7 +99,8 @@ export default function CustomersView({
     ...counts.months.map(([m, n]) => ({ k: m, label: monthLabel(m), n })),
     ...(counts.none ? [{ k: "none", label: "교환 정보 없음", n: counts.none }] : []),
   ];
-  const sel = "rounded-none border-0 border-b border-slate-200 bg-transparent px-0 py-1.5 text-sm text-slate-900 focus:border-sky-600 focus:outline-none";
+  // 지역·정렬 선택: 눌러서 고르는 칸임이 보이도록 테두리 + ▾. 지역을 골랐으면 파랗게 표시
+  const sel = (on: boolean) => `appearance-none rounded-[10px] border py-2 pl-3 pr-8 text-sm font-bold focus:border-sky-600 focus:outline-none ${on ? "border-sky-700 bg-sky-100 text-sky-900" : "border-slate-300 bg-white text-slate-900"}`;
   const selBox = "w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-700 focus:border-sky-500 focus:outline-none";
   let lastGroup = "";
   const filterCount = (mgmt ? 1 : 0) + (debtOnly ? 1 : 0);
@@ -113,20 +122,20 @@ export default function CustomersView({
         ))}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2">
-        <select className={sel} value={sigungu} onChange={(e) => { setSigungu(e.target.value); setDong(""); }}>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <Pick><select aria-label="지역" className={sel(!!sigungu)} value={sigungu} onChange={(e) => { setSigungu(e.target.value); setDong(""); }}>
           <option value="">지역 전체</option>
           {sigunguList.map(([n, k]) => <option key={n} value={n}>{n} ({k})</option>)}
-        </select>
+        </select></Pick>
         {sigungu && (
-          <select className={sel} value={dong} onChange={(e) => setDong(e.target.value)}>
+          <Pick><select aria-label="동" className={sel(!!dong)} value={dong} onChange={(e) => setDong(e.target.value)}>
             <option value="">{sigungu} 전체 동</option>
             {dongList.map(([n, k]) => <option key={n} value={n}>{n} ({k})</option>)}
-          </select>
+          </select></Pick>
         )}
-        <select className={sel} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+        <Pick><select aria-label="정렬" className={sel(false)} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
           <option value="due">교환 임박순</option><option value="region">지역순</option><option value="recent">최근 등록순</option><option value="name">이름순</option>
-        </select>
+        </select></Pick>
         <span className="ml-auto flex items-center gap-2 text-sm text-slate-500">{shown.length}명
           <span className="relative">
             <button onClick={() => setMenu(!menu)} aria-label="더보기" className="rounded-[10px] border border-slate-200 bg-white px-3 py-1.5 text-sm font-bold text-slate-600 active:bg-slate-50">⋯</button>
@@ -156,7 +165,7 @@ export default function CustomersView({
             const visit = visitOf(c.id);
             return (
               <li key={c.id} className="contents">
-                {header && <div className="col-span-full -mb-1 mt-1 text-sm font-bold text-sky-800">{header}</div>}
+                {header && <div className="col-span-full mt-3 border-l-4 border-sky-700 bg-sky-100 px-3 py-2 text-[15px] font-extrabold text-sky-900">{header}</div>}
                 <div className="relative border-b border-slate-200 transition active:bg-slate-100/60">
                   <button onClick={() => open(c.id)} className="block w-full py-3.5 pr-14 text-left">
                     <div className="flex items-center gap-2">
