@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import type { Customer } from "../lib/types";
 import AddrLines from "./AddrLines";
 import AddrToggle from "./AddrToggle";
-import { dueLabel, dueTone, firstPhone, fullAddr, nextDue, pendingVisit, regionOf, toCSV, todayStr, won } from "../lib/utils";
+import { dueLabel, dueTone, firstPhone, fullAddr, nextDue, pendingVisit, phones, regionOf, toCSV, todayStr, won } from "../lib/utils";
 import type { ServiceRecord } from "../lib/types";
 
 type Seg = string; // "all" | "overdue" | "none"(교환 정보 없음) | "YYYY-MM"(그 달 교환 예정)
@@ -175,7 +175,8 @@ export default function CustomersView({
                     </div>
                     <div className="mt-1 text-[13px] leading-snug text-slate-700"><AddrLines c={c} /></div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[13px]">
-                      <span className="font-semibold text-sky-700">{firstPhone(c) || "연락처 없음"}</span>
+                      {phones(c).length === 0 && <span className="font-semibold text-sky-700">연락처 없음</span>}
+                      {Array.from(new Set(phones(c))).map((p) => <span key={p} className="whitespace-nowrap font-semibold tabular-nums text-sky-700">{p}</span>)}
                       {due && <span className="text-slate-500">· {due.filter.name} {due.date.slice(5).replace("-", "/")}</span>}
                     </div>
                     <div className="mt-1 text-xs text-slate-500">No.{c.id} · {c.mgmtType || "-"}{c.monthlyFee > 0 ? ` · 월 ${won(c.monthlyFee)}` : ""} · 등록 {c.regDate.slice(5).replace("-", "/")}</div>
@@ -185,7 +186,9 @@ export default function CustomersView({
                         {visit && <span className="rounded-full border border-sky-700 bg-white px-2 py-0.5 text-xs font-semibold text-sky-700">방문 {visit}</span>}
                       </div>
                     )}
-                    {c.note1 && <div className="mt-2 truncate border-l-2 border-slate-200 pl-2 text-xs text-slate-500">{c.note1}</div>}
+                    {(c.note1 || c.note2 || c.memo) && (
+                      <div className="mt-2 whitespace-pre-line break-words border-l-2 border-slate-200 pl-2 text-xs text-slate-500">{[c.note1, c.note2, c.memo].map((t) => t?.trim()).filter(Boolean).join("\n")}</div>
+                    )}
                   </button>
                   {firstPhone(c) && (
                     <a href={`tel:${firstPhone(c).replace(/[^\d+]/g, "")}`} aria-label={`${c.name} 전화`} className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-slate-200 bg-white text-slate-800 active:bg-slate-50"><PhoneIcon /></a>
