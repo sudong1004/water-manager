@@ -60,7 +60,8 @@ export const addrByMode = (c: Customer, mode: AddrMode) => (mode === "road" ? ro
 export const phones = (c: Customer) => [c.mobile1, c.mobile2, c.tel1, c.tel2].filter(Boolean);
 export const firstPhone = (c: Customer) => phones(c)[0] ?? "";
 
-const NOTE_PHONE = /(?<!\d)(?:01[016789][-. ]?\d{3,4}[-. ]?\d{4}|0[2-6]\d?[-. )]+\d{3,4}[-. ]+\d{4})(?!\d)/g;
+// 앞쪽 lookbehind(?<!)는 iOS 16.3 이하에서 문법 오류로 앱이 안 열려서, 앞 글자를 소비하는 방식으로 쓴다
+const NOTE_PHONE = /(?:^|\D)(01[016789][-. ]?\d{3,4}[-. ]?\d{4}|0[2-6]\d?[-. )]+\d{3,4}[-. ]+\d{4})(?!\d)/g;
 const REL = "남편|와이프|아내|아들|딸|자녀|엄마|어머니|아빠|아버지|언니|누나|오빠|동생|총무|가게";
 const digitsOf = (p: string) => p.replace(/\D/g, "");
 
@@ -70,13 +71,15 @@ export function notePhones(c: Customer): { phone: string; label: string; text: s
   const out: { phone: string; label: string; text: string }[] = [];
   for (const text of [c.contactPerson, c.note1, c.note2, c.ref1, c.ref2, c.memo, c.etc]) {
     for (const m of (text ?? "").matchAll(NOTE_PHONE)) {
-      const key = digitsOf(m[0]);
+      const num = m[1];
+      const at = m.index + m[0].length - num.length;
+      const key = digitsOf(num);
       if (seen.has(key)) continue;
       seen.add(key);
-      const before = text.slice(0, m.index).match(new RegExp(`(${REL})[^0-9]{0,6}$`));
+      const before = text.slice(0, at).match(new RegExp(`(${REL})[^0-9]{0,6}$`));
       // 뒤에 붙은 말은, 그 말 다음에 다른 번호가 오지 않을 때만 이 번호의 것으로 본다
-      const after = text.slice(m.index + m[0].length).match(new RegExp(`^\\s*(${REL})(?![^0-9]{0,6}\\d)`));
-      out.push({ phone: m[0], label: before?.[1] ?? after?.[1] ?? "", text: text.trim() });
+      const after = text.slice(at + num.length).match(new RegExp(`^\\s*(${REL})(?![^0-9]{0,6}\\d)`));
+      out.push({ phone: num, label: before?.[1] ?? after?.[1] ?? "", text: text.trim() });
     }
   }
   return out;
