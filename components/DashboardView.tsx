@@ -143,19 +143,6 @@ export default function DashboardView({
 
   return (
     <div className="space-y-5 px-4 pt-3">
-      <div className="grid grid-cols-2 border-y border-b-slate-200 border-t-[1.5px] border-t-slate-900">
-        <div className="py-3 pr-3">
-          <div className="text-[11.5px] text-slate-500">방문 예정</div>
-          <div className="text-[28px] font-extrabold leading-tight tracking-tight text-emerald-700 tabular-nums">{visits.length}<small className="ml-0.5 text-xs font-semibold text-slate-500">명</small></div>
-        </div>
-        <button onClick={() => go("customers")} className="border-l border-slate-200 py-3 pl-3 text-left active:bg-slate-50">
-          <div className="text-[11.5px] text-slate-500">전체 고객 · 이번 달 신규 {newThisMonth}</div>
-          <div className="text-[28px] font-extrabold leading-tight tracking-tight tabular-nums">{customers.length}<small className="ml-0.5 text-xs font-semibold text-slate-500">명</small></div>
-        </button>
-      </div>
-
-      <CallBoard items={curItems} month={month} open={open} onCall={onCall} onMap={onMap} />
-
       {visits.length > 0 && (
         <Card title={`방문 예정${visits.some((x) => daysLeft(x.v) < 0) ? ` · 지남 ${visits.filter((x) => daysLeft(x.v) < 0).length}` : ""}`}>
           {visits.length === 0 ? <Empty t="예정된 방문이 없습니다. (고객 이력에서 다음 방문일을 정하면 여기 표시)" /> : (
@@ -169,6 +156,19 @@ export default function DashboardView({
           )}
         </Card>
       )}
+
+      <div className="grid grid-cols-2 border-y border-b-slate-200 border-t-[1.5px] border-t-slate-900">
+        <div className="py-3 pr-3">
+          <div className="text-[11.5px] text-slate-500">방문 예정</div>
+          <div className="text-[28px] font-extrabold leading-tight tracking-tight text-emerald-700 tabular-nums">{visits.length}<small className="ml-0.5 text-xs font-semibold text-slate-500">명</small></div>
+        </div>
+        <button onClick={() => go("customers")} className="border-l border-slate-200 py-3 pl-3 text-left active:bg-slate-50">
+          <div className="text-[11.5px] text-slate-500">전체 고객 · 이번 달 신규 {newThisMonth}</div>
+          <div className="text-[28px] font-extrabold leading-tight tracking-tight tabular-nums">{customers.length}<small className="ml-0.5 text-xs font-semibold text-slate-500">명</small></div>
+        </button>
+      </div>
+
+      <CallBoard items={curItems} month={month} open={open} onCall={onCall} onMap={onMap} />
     </div>
   );
 }
