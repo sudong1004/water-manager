@@ -282,7 +282,7 @@ export default function CustomerApp() {
         <main>
           {tab === "home" && <DashboardView customers={list} payments={payments} records={records} open={open} go={go} onVisit={visitAction} onCall={saveCall} onMap={(ids) => { setMapOnly(ids); setTab("map"); }} />}
           {tab === "customers" && <CustomersView key={segKey} customers={list} balances={balances} records={records} initialSeg={seg} open={open} trashCount={trash.length} onTrash={() => setTab("trash")} onImport={() => setTab("import")} onNew={() => setMode({ type: "new" })} />}
-          {tab === "map" && <MapView customers={list} balances={balances} open={open} reload={load} notify={setToast} only={mapOnly} clearOnly={() => setMapOnly(null)} />}
+          {tab === "map" && <MapView customers={list} records={records} balances={balances} open={open} reload={load} notify={setToast} only={mapOnly} clearOnly={() => setMapOnly(null)} />}
           {tab === "calendar" && <CalendarView customers={list} payments={payments} records={records} open={open} reload={load} notify={setToast} />}
           {MORE_PAGES.includes(tab) && tab !== "more" && (
             <div className="sticky top-[57px] z-10 border-b border-slate-200 bg-white/95 px-2 py-1.5 backdrop-blur">
