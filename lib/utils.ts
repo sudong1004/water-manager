@@ -58,6 +58,8 @@ export type AddrMode = "jibun" | "road" | "both";
 /** 보기 방식에 맞는 주소 한 줄 (도로명이 아직 없으면 지번으로 대신 보여줌) */
 export const addrByMode = (c: Customer, mode: AddrMode) => (mode === "road" ? roadFull(c) || fullAddr(c) : fullAddr(c));
 export const phones = (c: Customer) => [c.mobile1, c.mobile2, c.tel1, c.tel2].filter(Boolean);
+/** "12/16(화)" 형태의 날짜 */
+export const mdw = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}(${"일월화수목금토"[new Date(d + "T00:00:00").getDay()]})`;
 export const firstPhone = (c: Customer) => phones(c)[0] ?? "";
 
 // 앞쪽 lookbehind(?<!)는 iOS 16.3 이하에서 문법 오류로 앱이 안 열려서, 앞 글자를 소비하는 방식으로 쓴다

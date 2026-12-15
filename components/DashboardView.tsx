@@ -5,7 +5,7 @@ import type { PlanItem } from "../lib/calls";
 import { useMemo, useState } from "react";
 import type { Customer, Payment, ServiceRecord } from "../lib/types";
 import { buildWorkItems, groupWork } from "../lib/worklog";
-import { addDays, todayStr, balanceOf, daysLeft, dueDate, dueLabel, dueTone, monthOf, nextDue, pendingVisitRecord, regionOf, thisMonth, won } from "../lib/utils";
+import { addDays, todayStr, balanceOf, daysLeft, dueDate, dueLabel, dueTone, mdw, monthOf, nextDue, pendingVisitRecord, regionOf, thisMonth, won } from "../lib/utils";
 
 function Card({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -20,8 +20,6 @@ const Empty = ({ t }: { t: string }) => <p className="py-3 text-center text-sm t
 const TYPE_ORDER = ["수납", "청구", "필터교체", "방문", "AS", "상담", "민원", "특이사항"];
 const PERIODS = [["all", "전체 기간"], ["7", "최근 7일"], ["30", "최근 30일"], ["90", "최근 3개월"]] as const;
 
-const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
-const dow = (d: string) => "일월화수목금토"[new Date(d + "T00:00:00").getDay()];
 
 function dayLabel(d: string) {
   const t = todayStr();
@@ -114,7 +112,7 @@ export default function DashboardView({
   customers, payments, records, open, go, onVisit, onCall, onMap,
 }: {
   customers: Customer[]; payments: Payment[]; records: ServiceRecord[];
-  open: (id: string) => void; go: (t: "customers" | "payments", f?: string) => void; onVisit: VisitAct; onCall: OnCall; onMap: (ids: string[]) => void;
+  open: (id: string) => void; go: (t: "customers" | "payments" | "activity", f?: string) => void; onVisit: VisitAct; onCall: OnCall; onMap: (ids: string[]) => void;
 }) {
   const month = thisMonth();
   const byCust = (id: string) => customers.find((c) => c.id === id);
@@ -135,6 +133,9 @@ export default function DashboardView({
   const visits = customers.map((c) => { const r = pendingVisitRecord(recBy.get(c.id) ?? []); return { c, v: r?.nextVisit ?? "", r }; }).filter((x) => x.r) as { c: Customer; v: string; r: ServiceRecord }[];
   visits.sort((a, b) => a.v.localeCompare(b.v));
 
+  // 최근 방문: 방문·AS·필터교체 이력, 같은 고객·같은 날은 한 줄
+  const recent = useMemo(() => groupWork(buildWorkItems(customers, [], records.filter((r) => ["방문", "AS", "필터교체"].includes(r.type)))).slice(0, 3), [customers, records]);
+
   const newThisMonth = customers.filter((c) => monthOf(c.regDate) === month).length;
 
 
@@ -150,16 +151,27 @@ export default function DashboardView({
               <li key={c.id}><button onClick={() => open(c.id)} className={`flex w-full items-center gap-3 border-b border-l-4 border-b-slate-200 py-3 pl-3 text-left active:bg-slate-50 ${left < 0 ? "border-l-red-500" : left === 0 ? "border-l-emerald-600 bg-emerald-50/60" : "border-l-sky-600"}`}>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-[19px] font-extrabold leading-none tracking-tight tabular-nums text-slate-900">{md(v)}<span className="ml-1 text-[15px] font-bold text-slate-600">({dow(v)})</span></span>
+                    <span className="text-[19px] font-extrabold leading-none tracking-tight tabular-nums text-slate-900">{mdw(v).replace(/\(.*/, "")}<span className="ml-1 text-[15px] font-bold text-slate-600">{mdw(v).replace(/^[^(]*/, "")}</span></span>
                     <span className={`rounded px-2 py-0.5 text-[13px] font-bold ${dueTone(left)}`}>{dueLabel(left)}</span>
                   </div>
                   <div className="mt-1.5 truncate text-base font-bold tracking-tight">{c.name}<span className="ml-1.5 text-[13px] font-normal text-slate-500">{regionOf(c).sigungu} {regionOf(c).dong}</span></div>
                   {memo && <div className="mt-0.5 break-words text-[14px] font-semibold text-slate-800">{memo}</div>}
                 </div>
-                <span role="button" onClick={(e) => { e.stopPropagation(); onVisit(c.id, { type: "done" }); }} className="shrink-0 rounded-lg bg-emerald-600 px-3.5 py-2.5 text-sm font-bold text-white active:bg-emerald-700">완료</span>
+                <span role="button" onClick={(e) => { e.stopPropagation(); if (confirm(`${c.name} ${mdw(v)} 방문 예정을 완료 처리할까요?\n(필터를 교체했다면 '교환 완료'로 기록하면 자동으로 빠집니다)`)) onVisit(c.id, { type: "done" }); }} className="shrink-0 rounded-lg bg-emerald-600 px-3.5 py-2.5 text-sm font-bold text-white active:bg-emerald-700">완료</span>
               </button></li>
             );
           })}</ul>
+        </Card>
+      )}
+
+      {recent.length > 0 && (
+        <Card title="최근 방문" action={<button onClick={() => go("activity")} className="text-xs font-semibold text-sky-700">최근 활동 전체 ›</button>}>
+          <ul>{recent.map((g) => (
+            <li key={g.key}><button onClick={() => open(g.customerId)} className="flex w-full items-baseline gap-3 border-b border-slate-200 py-2.5 text-left active:bg-slate-50">
+              <span className="w-[4.5rem] shrink-0 text-[14px] font-bold tabular-nums text-slate-700">{mdw(g.date)}</span>
+              <span className="min-w-0 flex-1"><span className="font-bold tracking-tight">{g.name}</span><span className="ml-2 text-[13px] text-slate-500">{g.text}</span></span>
+            </button></li>
+          ))}</ul>
         </Card>
       )}
 

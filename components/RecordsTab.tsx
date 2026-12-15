@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { RECORD_TYPES, type ServiceRecord } from "../lib/types";
-import { daysLeft, dueLabel, pendingVisitRecord, todayStr } from "../lib/utils";
+import { daysLeft, dueLabel, mdw, pendingVisitRecord, todayStr } from "../lib/utils";
 import { api } from "../lib/api";
 
 const inp = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200";
@@ -57,7 +57,7 @@ export default function RecordsTab({
               다음 방문 예정 {visit} · {dueLabel(daysLeft(visit))}
             </div>
             <div className="flex gap-2">
-              <button disabled={vbusy} onClick={() => act({ type: "done" })} className="flex-[2] rounded-lg bg-emerald-600 py-2 text-sm font-semibold text-white active:bg-emerald-700 disabled:opacity-60">완료 처리</button>
+              <button disabled={vbusy} onClick={() => confirm(`${mdw(visit)} 방문 예정을 완료 처리할까요?\n(필터를 교체했다면 '교환 완료'로 기록하면 자동으로 빠집니다)`) && act({ type: "done" })} className="flex-[2] rounded-lg bg-emerald-600 py-2 text-sm font-semibold text-white active:bg-emerald-700 disabled:opacity-60">완료 처리</button>
               <button disabled={vbusy} onClick={() => confirm("방문 예정을 취소할까요?") && act({ type: "cancel" })} className="flex-1 rounded-lg border border-slate-200 bg-white py-2 text-sm font-medium text-slate-500 disabled:opacity-60">취소</button>
             </div>
           </div>

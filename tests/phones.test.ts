@@ -20,3 +20,11 @@ describe("notePhones", () => {
     expect(get({ note1: "월12,000원/가상동123-45", ref1: "043-000-0000" })).toEqual([["", "043-000-0000"]]);
   });
 });
+
+import { mdw } from "../lib/utils";
+describe("mdw", () => {
+  it("월/일(요일)", () => {
+    expect(mdw("2026-12-15")).toBe("12/15(화)");
+    expect(mdw("2027-01-05")).toBe("1/5(화)");
+  });
+});

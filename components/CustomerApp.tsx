@@ -247,7 +247,7 @@ export default function CustomerApp() {
     await api(`/api/customers/${encodeURIComponent(c.id)}?permanent=1`, { method: "DELETE" });
     setTrash((l) => l.filter((x) => x.id !== c.id)); setToast(`"${c.name}" 고객을 영구 삭제했습니다.`);
   }
-  function go(t: "customers" | "payments", f?: string) {
+  function go(t: "customers" | "payments" | "activity", f?: string) {
     if (t === "customers") { setSeg(f === "overdue" ? "overdue" : "all"); setSegKey((k) => k + 1); }
     setTab(t);
   }
