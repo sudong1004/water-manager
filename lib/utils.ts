@@ -60,6 +60,28 @@ export const addrByMode = (c: Customer, mode: AddrMode) => (mode === "road" ? ro
 export const phones = (c: Customer) => [c.mobile1, c.mobile2, c.tel1, c.tel2].filter(Boolean);
 export const firstPhone = (c: Customer) => phones(c)[0] ?? "";
 
+const NOTE_PHONE = /(?<!\d)(?:01[016789][-. ]?\d{3,4}[-. ]?\d{4}|0[2-6]\d?[-. )]+\d{3,4}[-. ]+\d{4})(?!\d)/g;
+const REL = "남편|와이프|아내|아들|딸|자녀|엄마|어머니|아빠|아버지|언니|누나|오빠|동생|총무|가게";
+const digitsOf = (p: string) => p.replace(/\D/g, "");
+
+/** 비고·참고·메모 등에 적어 둔 전화번호 (등록된 연락처와 같은 번호는 뺀다). label = 번호 바로 앞뒤의 관계 말, text = 적혀 있던 원문 */
+export function notePhones(c: Customer): { phone: string; label: string; text: string }[] {
+  const seen = new Set(phones(c).map(digitsOf));
+  const out: { phone: string; label: string; text: string }[] = [];
+  for (const text of [c.contactPerson, c.note1, c.note2, c.ref1, c.ref2, c.memo, c.etc]) {
+    for (const m of (text ?? "").matchAll(NOTE_PHONE)) {
+      const key = digitsOf(m[0]);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const before = text.slice(0, m.index).match(new RegExp(`(${REL})[^0-9]{0,6}$`));
+      // 뒤에 붙은 말은, 그 말 다음에 다른 번호가 오지 않을 때만 이 번호의 것으로 본다
+      const after = text.slice(m.index + m[0].length).match(new RegExp(`^\\s*(${REL})(?![^0-9]{0,6}\\d)`));
+      out.push({ phone: m[0], label: before?.[1] ?? after?.[1] ?? "", text: text.trim() });
+    }
+  }
+  return out;
+}
+
 export const emptyCustomer = (): Customer => ({
   id: "", regDate: todayStr(), manager: "", name: "", contactPerson: "", category: "", title: "",
   productNo: "", referrer: "", email: "", zip: "", addr1: "", addr2: "", tel1: "", tel2: "",
