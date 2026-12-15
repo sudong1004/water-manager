@@ -161,17 +161,18 @@ export default function MapView({
   const sigunguList = useMemo(() => Array.from(new Set(customers.map((c) => regionOf(c).sigungu))).sort((a, b) => a.localeCompare(b, "ko")), [customers]);
   const [fsheet, setFsheet] = useState(false); // 필터 창 (지역 · 주소 표기)
   const onlySet = useMemo(() => (only ? new Set(only) : null), [only]);
-  const shown = useMemo(() => customers.filter((c) => {
-    if (!hasCoord(c)) return false;
-    if (onlySet && !onlySet.has(c.id)) return false;
-    if (sigungu && regionOf(c).sigungu !== sigungu) return false;
+  const inSeg = (c: Customer, k: Seg) => {
     const d = nextDue(c);
-    if (seg === "visit" && !visits.has(c.id)) return false;
-    if (seg === "overdue" && !(d && d.left < 0)) return false;
-    if (seg === "soon" && !(d && dueBucket(d.left) === "month")) return false;
-    if (seg === "debt" && !(balances.get(c.id) ?? 0)) return false;
+    if (k === "visit") return visits.has(c.id);
+    if (k === "overdue") return !!d && d.left < 0;
+    if (k === "soon") return !!d && dueBucket(d.left) === "month";
+    if (k === "debt") return (balances.get(c.id) ?? 0) > 0;
     return true;
-  }), [customers, seg, sigungu, balances, onlySet, visits]);
+  };
+  // 지역·"연락된 곳만" 조건은 모든 버튼에 공통, 버튼 숫자는 그 조건 안에서 센다
+  const base = useMemo(() => customers.filter((c) => hasCoord(c) && (!onlySet || onlySet.has(c.id)) && (!sigungu || regionOf(c).sigungu === sigungu)), [customers, onlySet, sigungu]);
+  const segCount = useMemo(() => Object.fromEntries((["all", "visit", "overdue", "soon", "debt"] as Seg[]).map((k) => [k, base.filter((c) => inSeg(c, k)).length])) as Record<Seg, number>, [base, visits, balances]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = useMemo(() => base.filter((c) => inSeg(c, seg)), [base, seg, visits, balances]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 같은 좌표(같은 아파트·건물)에 있는 고객은 한 핀으로 묶는다 — 겹쳐서 안 보이는 일을 막기 위해
   const groups = useMemo(() => {
@@ -302,7 +303,7 @@ export default function MapView({
       )}
       <div className="flex items-center gap-2 pb-2">
         <div className="-ml-1 flex min-w-0 flex-1 gap-2 overflow-x-auto py-0.5 pl-1">
-          {chip("all", "전체")}{chip("visit", "🟣 방문 예정")}{chip("overdue", "🔴 교환 지연")}{chip("soon", "🟠 이번 달")}{chip("debt", "₩ 미수금")}
+          {chip("all", `전체 ${segCount.all}`)}{chip("visit", `🟣 방문 예정 ${segCount.visit}`)}{chip("overdue", `🔴 교환 지연 ${segCount.overdue}`)}{chip("soon", `🟠 이번 달 ${segCount.soon}`)}{chip("debt", `₩ 미수금 ${segCount.debt}`)}
         </div>
         <button onClick={() => setFsheet(true)} className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold ${sigungu ? "bg-sky-100 text-sky-800 ring-1 ring-sky-300" : "bg-white text-slate-600 ring-1 ring-slate-300"}`}>필터{sigungu ? " 1" : ""}</button>
       </div>
