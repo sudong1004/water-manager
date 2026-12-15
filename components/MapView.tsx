@@ -336,7 +336,7 @@ export default function MapView({
         {kakao && (
           <button onClick={locate} className="absolute right-3 top-3 z-10 rounded-full bg-white px-3.5 py-2.5 text-sm font-semibold text-sky-700 shadow-lg ring-1 ring-slate-200 active:bg-slate-50">📍 내 위치</button>
         )}
-        <div className="absolute left-3 top-3 z-10 rounded-lg bg-white/90 px-2.5 py-1.5 text-xs text-slate-600 shadow ring-1 ring-slate-200">
+        <div className="absolute left-3 top-3 z-10 max-w-[calc(100%-8.5rem)] rounded-lg bg-white/90 px-2.5 py-1.5 text-xs text-slate-600 shadow ring-1 ring-slate-200">
           {shown.length}명 표시 · <span className="text-violet-600">●</span>방문예정 <span className="text-red-600">●</span>지연 <span className="text-amber-500">●</span>임박 <span className="text-emerald-600">●</span>정상
         </div>
 
