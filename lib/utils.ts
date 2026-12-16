@@ -67,6 +67,16 @@ const NOTE_PHONE = /(?:^|\D)(01[016789][-. ]?\d{3,4}[-. ]?\d{4}|0[2-6]\d?[-. )]+
 const REL = "남편|와이프|아내|아들|딸|자녀|엄마|어머니|아빠|아버지|언니|누나|오빠|동생|총무|가게";
 const digitsOf = (p: string) => p.replace(/\D/g, "");
 
+/** 등록된 번호가 비고·참고·메모에도 적혀 있으면, 그 번호를 뺀 설명만(예: "201동902호", "남편"). 쉼표·슬래시로 나뉜 한 토막 기준. 없으면 빈 문자열 */
+export function phoneNote(c: Customer, phone: string): string {
+  const key = digitsOf(phone);
+  if (!key) return "";
+  for (const text of [c.note1, c.note2, c.ref1, c.ref2, c.contactPerson, c.memo, c.etc]) {
+    for (const part of (text ?? "").split(/[,/\n]/)) if (digitsOf(part).includes(key)) return part.replace(new RegExp(NOTE_PHONE.source, "g"), (m: string, num: string) => m.slice(0, m.length - num.length) + " ").replace(/^[\s;:\-·]+|[\s;:\-·]+$/g, "").trim();
+  }
+  return "";
+}
+
 /** 비고·참고·메모 등에 적어 둔 전화번호 (등록된 연락처와 같은 번호는 뺀다). label = 번호 바로 앞뒤의 관계 말, text = 적혀 있던 원문 */
 export function notePhones(c: Customer): { phone: string; label: string; text: string }[] {
   const seen = new Set(phones(c).map(digitsOf));

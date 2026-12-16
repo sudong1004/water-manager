@@ -28,3 +28,14 @@ describe("mdw", () => {
     expect(mdw("2027-01-05")).toBe("1/5(화)");
   });
 });
+
+import { phoneNote } from "../lib/utils";
+describe("phoneNote", () => {
+  it("등록된 번호가 든 비고 토막을 돌려준다", () => {
+    const c = { ...emptyCustomer(), mobile2: "010-0000-1111", tel1: "010-0000-2222", note2: "201동902호;010-0000-1111,305동605호010-0000-2222" };
+    expect(phoneNote(c, "010-0000-1111")).toBe("201동902호");
+    expect(phoneNote(c, "010-0000-2222")).toBe("305동605호");
+    expect(phoneNote({ ...c, mobile1: "010-0000-3333", note1: "남편010-0000-3333/010-0000-4444" }, "010-0000-3333")).toBe("남편");
+    expect(phoneNote(c, "010-9999-9999")).toBe("");
+  });
+});

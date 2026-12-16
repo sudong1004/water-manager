@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { Customer, Payment, ServiceRecord } from "../lib/types";
-import { addDays, balanceOf, cycleLabel, daysLeft, dueDate, dueLabel, dueTone, fullAddr, nextDue, notePhones, roadFull, pendingVisit, regionOf, todayStr, won } from "../lib/utils";
+import { addDays, balanceOf, cycleLabel, daysLeft, dueDate, dueLabel, dueTone, fullAddr, nextDue, notePhones, phoneNote, roadFull, pendingVisit, regionOf, todayStr, won } from "../lib/utils";
 import type { VisitAct } from "./RecordsTab";
 import AddrLines from "./AddrLines";
 import AddrToggle from "./AddrToggle";
@@ -116,9 +116,10 @@ export default function CustomerDetail({
           {(phones.length > 0 || extra.length > 0) && (
             <ul className="mb-1 divide-y divide-slate-200 border-y border-slate-200">
               {phones.map((p, i) => (
-                <li key={p}><a href={`tel:${p.replace(/[^\d+]/g, "")}`} className="flex items-center justify-between py-2.5 text-sm active:bg-slate-100/60">
-                  <span className="text-slate-500">{[c.mobile1, c.mobile2].includes(p) ? "휴대폰" : "일반 전화"}{phones.filter((x) => x === p).length > 1 ? ` ${i + 1}` : ""}</span>
-                  <b className="font-semibold tabular-nums text-sky-700">{p}</b></a></li>
+                <li key={p}><a href={`tel:${p.replace(/[^\d+]/g, "")}`} className="block py-2.5 text-sm active:bg-slate-100/60">
+                  <span className="flex items-center justify-between"><span className="text-slate-500">{[c.mobile1, c.mobile2].includes(p) ? "휴대폰" : "일반 전화"}{phones.filter((x) => x === p).length > 1 ? ` ${i + 1}` : ""}</span>
+                  <b className="font-semibold tabular-nums text-sky-700">{p}</b></span>
+                  {phoneNote(c, p) && <span className="mt-0.5 block break-words text-xs text-slate-400">{phoneNote(c, p)}</span>}</a></li>
               ))}
               {extra.map((x) => (
                 <li key={x.phone}><a href={`tel:${x.phone.replace(/[^\d+]/g, "")}`} className="block py-2.5 text-sm active:bg-slate-100/60">
