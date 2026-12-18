@@ -119,13 +119,10 @@ export default function DashboardView({
 
   const due = customers.map((c) => ({ c, d: nextDue(c) })).filter((x) => x.d) as { c: Customer; d: NonNullable<ReturnType<typeof nextDue>> }[];
   due.sort((a, b) => a.d.left - b.d.left);
-  const overdue = due.filter((x) => x.d.left < 0).length;
-  // 달 단위 교환 대상: 지연은 이번 달로 묶는다. names = 그 달 말까지 교환 시기가 된 필터
-  const planItems: PlanItem[] = due.map(({ c, d }) => {
-    const im = d.date.slice(0, 7) > month ? d.date.slice(0, 7) : month;
-    return { c, d, im, names: c.filters.filter((f) => { const x = dueDate(f); return x && x <= `${im}-31`; }).map((f) => f.name) };
-  });
-  const curItems = planItems.filter((x) => x.im === month);
+  // 달 단위 교환 대상: 교환 예정일이 이번 달까지인 고객. 지난 달 것은 그 달 건수로 남는다. names = 이번 달 말까지 교환 시기가 된 필터
+  const curItems: PlanItem[] = due.filter(({ d }) => d.date.slice(0, 7) <= month).map(({ c, d }) => (
+    { c, d, im: d.date.slice(0, 7), names: c.filters.filter((f) => { const x = dueDate(f); return x && x <= `${month}-31`; }).map((f) => f.name) }
+  ));
 
 
   const visits = visitItems(customers, records); // 날짜 → 메모에 적힌 시간 순

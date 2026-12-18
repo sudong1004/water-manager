@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { CallLog, Customer } from "../lib/types";
 import { callKind, callTries, needsCall, type CallKind, type PlanItem } from "../lib/calls";
-import { addDays, dueLabel, dueTone, firstPhone, regionOf, timeLabel, todayStr, carriedFrom, carriedLabel, type VisitItem } from "../lib/utils";
+import { addDays, dueLabel, dueTone, firstPhone, regionOf, timeLabel, todayStr, type VisitItem } from "../lib/utils";
 
 export type OnCall = (c: Customer, status: CallLog["status"], note: string, visit?: string) => Promise<void>;
 
@@ -27,17 +27,16 @@ export default function CallBoard({ items, month, visitBy, open, onCall, onMap }
   items: PlanItem[]; month: string; visitBy: Map<string, VisitItem>; open: (id: string) => void; onCall: OnCall; onMap: (ids: string[]) => void;
 }) {
   const [f, setF] = useState<Filter>("all");
-  const [w, setW] = useState<"all" | "late" | "month">("all"); // 지연만 / 이번 달 예정만
+  const [w, setW] = useState("all"); // "all" 또는 "YYYY-MM": 그 달 예정인 곳만
   const [by, setBy] = useState<"region" | "late">("region");
   const [shut, setShut] = useState<Record<string, boolean>>({});
   const [sheet, setSheet] = useState<Customer | null>(null);
 
   const kind = (x: PlanItem) => callKind(x.c, month);
-  const inW = (x: PlanItem, k: typeof w) => k === "all" || (k === "late" ? x.d.left < 0 : x.d.left >= 0);
+  const inW = (x: PlanItem, k: string) => k === "all" || x.im === k;
   const inF = (x: PlanItem, k: Filter) => inW(x, w) && (k === "all" || (k === "todo" ? needsCall(kind(x)) : k === "ok" ? kind(x) === "ok" : kind(x) === "hold"));
   const count = (k: Filter) => items.filter((x) => inF(x, k)).length;
-  const overdue = items.filter((x) => x.d.left < 0).length;
-  const upcoming = items.length - overdue;
+  const monthCounts = [...items.reduce((m, x) => m.set(x.im, (m.get(x.im) ?? 0) + 1), new Map<string, number>())].sort((a, b) => a[0].localeCompare(b[0]));
   const shown = items.filter((x) => inF(x, f));
   // 같은 조건이면 미연락이 부재중보다 위, 그다음 교환일 순
   const rank = (x: PlanItem) => (kind(x) === "none" ? 0 : 1);
@@ -65,7 +64,6 @@ export default function CallBoard({ items, month, visitBy, open, onCall, onMap }
           <div className="mt-0.5 truncate text-[12.5px] tabular-nums text-slate-500">
             {x.names.join(", ")} · {regionOf(c).dong} · <b className="font-semibold text-slate-900">{md(d.date)}</b>
             <span className={`ml-1.5 rounded px-1.5 py-0.5 text-[11px] font-bold ${dueTone(d.left)}`}>{dueLabel(d.left)}</span>
-            {carriedFrom(d) && <span className="ml-1 rounded border border-red-300 bg-white px-1.5 py-0.5 text-[11px] font-bold text-red-700">{carriedLabel(carriedFrom(d)!)}</span>}
             {c.callLog?.month === month && c.callLog.note ? <span className="ml-1 text-slate-600">· {c.callLog.note}</span> : null}
           </div>
         </button>
@@ -78,9 +76,9 @@ export default function CallBoard({ items, month, visitBy, open, onCall, onMap }
     );
   };
 
-  const strip = (k: "all" | "late" | "month", label: string, n: number, tone: string, labelTone = "text-slate-500") => (
+  const strip = (k: string, label: string, n: number, tone: string, labelTone = "text-slate-500") => (
     <button onClick={() => setW(k === "all" ? "all" : w === k ? "all" : k)}
-      className={`border-l border-slate-200 px-3 py-2.5 text-left first:border-l-0 first:pl-0 ${w === k ? "bg-sky-50/70" : ""}`}>
+      className={`shrink-0 border-l border-slate-200 px-3 py-2.5 text-left first:border-l-0 first:pl-0 ${w === k ? "bg-sky-50/70" : ""}`}>
       <div className={`text-[11.5px] ${labelTone}`}>{label}</div>
       <div className={`text-[28px] font-extrabold leading-tight tracking-tight tabular-nums ${tone}`}>{n}<small className="ml-0.5 text-xs font-semibold text-slate-500">명</small></div>
     </button>
@@ -88,17 +86,16 @@ export default function CallBoard({ items, month, visitBy, open, onCall, onMap }
   return (
     <section id="month-plan" className="scroll-mt-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">{Number(month.slice(5))}월 교환 대상</h2>
+        <h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">교환 대상 <span className="text-[12px] font-semibold text-slate-500">{Number(month.slice(5))}월까지</span></h2>
         <div className="flex shrink-0 overflow-hidden rounded-md text-xs font-medium ring-1 ring-slate-200">
           {([["region", "지역별"], ["late", "늦은 순"]] as const).map(([k, l]) => (
             <button key={k} onClick={() => setBy(k)} className={`px-2.5 py-1.5 ${by === k ? "bg-sky-700 font-bold text-white" : "bg-white text-slate-500"}`}>{l}</button>
           ))}
         </div>
       </div>
-      <div className="mt-2 grid grid-cols-3 border-y border-b-slate-200 border-t-[1.5px] border-t-slate-900">
+      <div className="mt-2 flex overflow-x-auto border-y border-b-slate-200 border-t-[1.5px] border-t-slate-900">
         {strip("all", "전체 대상", items.length, "text-slate-900")}
-        {strip("late", "지연", overdue, "text-red-600")}
-        {strip("month", `${Number(month.slice(5))}월 예정`, upcoming, "text-slate-900")}
+        {monthCounts.map(([m, n]) => strip(m, `${Number(m.slice(5))}월`, n, m < month ? "text-red-600" : "text-slate-900"))}
       </div>
       <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1">
         {chips.map(([k, l]) => (

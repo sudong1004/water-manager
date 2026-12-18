@@ -185,15 +185,8 @@ export function visitItems(customers: Customer[], records: ServiceRecord[]): Vis
   customers.forEach((c) => { const r = pendingVisitRecord(by.get(c.id) ?? []); if (r) out.push({ c, v: r.nextVisit, r, t: memoTime(r.content) }); });
   return out.sort(byVisit);
 }
-/** 이번 달 이전에 예정이었는데 아직 못 한 지연이면 원래 예정 월(YYYY-MM), 아니면 null */
-export const carriedFrom = (d: { date: string; left: number } | null): string | null => {
-  if (!d || d.left >= 0) return null;
-  const m = d.date.slice(0, 7);
-  return m < todayStr().slice(0, 7) ? m : null;
-};
-export const carriedLabel = (m: string) => `${Number(m.slice(5))}월분`;
-/** 달 단위 교환 대상인가: 지연이거나 이번 달 예정 (지연도 이번 달에 가야 하므로 한 묶음) */
-export const inMonthPlan = (left: number) => dueBucket(left) !== "later";
+/** 교환 예정일이 속한 달 (YYYY-MM). 지연도 원래 예정 달에 그대로 둔다 */
+export const dueMonth = (d: { date: string }) => d.date.slice(0, 7);
 
 // ───────── 지도 ─────────
 /** 지도 검색용 주소: 주소1 + 주소2의 번지까지만 (동·호수, 아파트명 제거) */

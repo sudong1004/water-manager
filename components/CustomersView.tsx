@@ -3,10 +3,10 @@ import { useMemo, useState } from "react";
 import type { Customer } from "../lib/types";
 import AddrLines from "./AddrLines";
 import AddrToggle from "./AddrToggle";
-import { byVisit, carriedFrom, carriedLabel, dueLabel, dueTone, firstPhone, fullAddr, nextDue, phones, regionOf, thisMonth, timeLabel, toCSV, todayStr, visitItems, won } from "../lib/utils";
+import { byVisit, dueLabel, dueTone, firstPhone, fullAddr, nextDue, phones, regionOf, thisMonth, timeLabel, toCSV, todayStr, visitItems, won } from "../lib/utils";
 import type { ServiceRecord } from "../lib/types";
 
-type Seg = string; // "all" | "visit"(방문 예정) | "overdue"(이번 달 중 지연만) | "none"(교환 정보 없음) | "YYYY-MM"(그 달 교환 예정, 지연은 이번 달에 포함)
+type Seg = string; // "all" | "visit"(방문 예정) | "none"(교환 정보 없음) | "YYYY-MM"(교환 예정일이 그 달인 고객, 지난 달 것도 그 달에 남는다)
 type Sort = "due" | "region" | "name" | "recent";
 
 const PhoneIcon = () => (
@@ -44,16 +44,13 @@ export default function CustomersView({
   const visitList = useMemo(() => visitItems(customers, records), [customers, records]); // 날짜 → 시간순
   const visitBy = useMemo(() => new Map(visitList.map((x) => [x.c.id, x])), [visitList]);
   const month = thisMonth();
-  /** 교환 대상 달: 지연은 이번 달로 묶는다 */
-  const monthOfDue = (due: { date: string; left: number }) => (due.left < 0 ? month : due.date.slice(0, 7));
+  const monthOfDue = (due: { date: string }) => due.date.slice(0, 7);
   const counts = useMemo(() => {
     const months = new Map<string, number>();
     rows.forEach((r) => { if (r.due) { const m = monthOfDue(r.due); months.set(m, (months.get(m) ?? 0) + 1); } });
     return {
       all: rows.length,
       visit: visitList.length,
-      overdue: rows.filter((r) => r.due && r.due.left < 0).length,
-      carried: rows.filter((r) => carriedFrom(r.due)).length,
       none: rows.filter((r) => !r.due).length,
       months: [...months].sort((x, y) => x[0].localeCompare(y[0])),
     };
@@ -75,8 +72,6 @@ export default function CustomersView({
     const kd = kw.replace(/\D/g, "");
     const r = rows.filter(({ c, due, rg }) => {
       if (seg === "visit" && !visitBy.has(c.id)) return false;
-      if (seg === "overdue" && !(due && due.left < 0)) return false;
-      if (seg === "carried" && !carriedFrom(due)) return false;
       if (seg === "none" && due) return false;
       if (/^\d{4}-\d{2}$/.test(seg) && !(due && monthOfDue(due) === seg)) return false;
       if (mgmt && c.mgmtType !== mgmt) return false;
@@ -103,14 +98,11 @@ export default function CustomersView({
 
   const thisYear = todayStr().slice(0, 4);
   const monthLabel = (m: string) => `${m.slice(0, 4) !== thisYear ? `${m.slice(2, 4)}년 ` : ""}${Number(m.slice(5))}월`;
+  const past = (k: Seg) => /^\d{4}-\d{2}$/.test(k) && k < month; // 이미 지난 달 = 밀린 건
   const segs: { k: Seg; label: string; n: number }[] = [
     { k: "all", label: "전체", n: counts.all },
     ...(counts.visit ? [{ k: "visit", label: "방문 예정", n: counts.visit }] : []),
-    ...counts.months.flatMap(([m, n]) => [
-      { k: m, label: m === month ? `${monthLabel(m)} (지연 포함)` : monthLabel(m), n },
-      ...(m === month && counts.overdue ? [{ k: "overdue", label: "└ 지연만", n: counts.overdue }] : []),
-      ...(m === month && counts.carried ? [{ k: "carried", label: "└ 이전 달 지연", n: counts.carried }] : []), // 지연도 이번 달 안에 들어 있고, 따로 보고 싶을 때만
-    ]),
+    ...counts.months.map(([m, n]) => ({ k: m, label: monthLabel(m), n })), // 지난 달 것은 빨간 칩
     ...(counts.none ? [{ k: "none", label: "교환 정보 없음", n: counts.none }] : []),
   ];
   // 지역·정렬 선택: 눌러서 고르는 칸임이 보이도록 테두리 + ▾. 지역을 골랐으면 파랗게 표시
@@ -131,7 +123,7 @@ export default function CustomersView({
       </div>
       <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1">
         {segs.map((s) => (
-          <button key={s.k} onClick={() => setSeg(s.k)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] ${seg === s.k ? (s.k === "overdue" || s.k === "carried" ? "border-red-600 bg-red-600 font-bold text-white" : "border-sky-700 bg-sky-700 font-bold text-white") : (s.k === "overdue" || s.k === "carried") ? "border-red-200 bg-white text-red-700" : "border-slate-200 bg-white text-slate-500"}`}>
+          <button key={s.k} onClick={() => setSeg(s.k)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] ${seg === s.k ? (past(s.k) ? "border-red-600 bg-red-600 font-bold text-white" : "border-sky-700 bg-sky-700 font-bold text-white") : past(s.k) ? "border-red-200 bg-white text-red-700" : "border-slate-200 bg-white text-slate-500"}`}>
             {s.label} <span className={seg === s.k ? "opacity-90" : "text-slate-400"}>{s.n}</span>
           </button>
         ))}
@@ -186,7 +178,6 @@ export default function CustomersView({
                     <div className="flex items-center gap-2">
                       <span className="truncate text-base font-bold tracking-tight">{c.name}{c.contactPerson && <span className="ml-1.5 text-sm font-normal text-slate-500">({c.contactPerson})</span>}</span>
                       {due && <span className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-bold ${dueTone(due.left)}`}>{dueLabel(due.left)}</span>}
-                      {carriedFrom(due) && <span className="shrink-0 rounded border border-red-300 bg-white px-1.5 py-0.5 text-[11px] font-bold text-red-700">{carriedLabel(carriedFrom(due)!)}</span>}
                     </div>
                     <div className="mt-1 text-[13px] leading-snug text-slate-700"><AddrLines c={c} /></div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[13px]">

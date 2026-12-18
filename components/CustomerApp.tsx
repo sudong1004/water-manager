@@ -49,7 +49,7 @@ export default function CustomerApp() {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [records, setRecords] = useState<ServiceRecord[]>([]);
   const [tab, setTab] = useState<Tab>("home");
-  const [seg, setSeg] = useState<"all" | "overdue">("all");
+  const [seg, setSeg] = useState<"all">("all");
   const [mapOnly, setMapOnly] = useState<string[] | null>(null);
   const [segKey, setSegKey] = useState(0);
   const [mode, setMode] = useState<Mode>(null);
@@ -248,7 +248,7 @@ export default function CustomerApp() {
     setTrash((l) => l.filter((x) => x.id !== c.id)); setToast(`"${c.name}" 고객을 영구 삭제했습니다.`);
   }
   function go(t: "customers" | "payments" | "activity", f?: string) {
-    if (t === "customers") { setSeg(f === "overdue" ? "overdue" : "all"); setSegKey((k) => k + 1); }
+    if (t === "customers") { setSeg("all"); setSegKey((k) => k + 1); }
     setTab(t);
   }
 
