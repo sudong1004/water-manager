@@ -10,11 +10,16 @@ describe("memoTime: 메모에서 방문 시간 읽기", () => {
     ["오전 9시", 9 * 60],
     ["낮 12시", 12 * 60],
     ["오전 12시", 0],
+    ["11시30", 11 * 60 + 30],
+    ["오후 3시 30", 15 * 60 + 30],
+    ["11시 반", 11 * 60 + 30],
+    ["1130방문", 11 * 60 + 30],
   ])("%s", (t, min) => expect(memoTime(t)).toBe(min));
   it("시간이 없거나 '6시간'은 null", () => {
     expect(memoTime("")).toBeNull();
     expect(memoTime("오후만 가능")).toBeNull();
     expect(memoTime("6시간 걸림")).toBeNull();
+    expect(memoTime("11시 2명")).toBe(11 * 60);
   });
   it("라벨", () => { expect(timeLabel(18 * 60)).toBe("오후 6시"); expect(timeLabel(null)).toBe(""); });
 });
