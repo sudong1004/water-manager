@@ -1,4 +1,5 @@
 "use client";
+import { Chip } from "./ui";
 import { useState } from "react";
 import type { CallLog, Customer } from "../lib/types";
 import { callKind, callTries, needsCall, type CallKind, type PlanItem } from "../lib/calls";
@@ -99,7 +100,7 @@ export default function CallBoard({ items, month, visitBy, open, onCall, onMap }
       </div>
       <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1">
         {chips.map(([k, l]) => (
-          <button key={k} onClick={() => setF(k)} className={`shrink-0 rounded-full border px-3 py-1.5 text-[13px] ${f === k ? "border-sky-700 bg-sky-700 font-bold text-white" : "border-slate-200 bg-white text-slate-500"}`}>{l} {count(k)}</button>
+          <Chip key={k} on={f === k} onClick={() => setF(k)}>{l} {count(k)}</Chip>
         ))}
       </div>
       {by === "region" && shown.length > 0 && order.length > 1 && (

@@ -1,4 +1,5 @@
 "use client";
+import { Chip } from "./ui";
 import { useState } from "react";
 import { RECORD_TYPES, type ServiceRecord } from "../lib/types";
 import { daysLeft, dueLabel, mdw, pendingVisitRecord, todayStr } from "../lib/utils";
@@ -66,8 +67,7 @@ export default function RecordsTab({
           <form onSubmit={save} className="space-y-3 rounded-xl bg-white p-4 shadow-sm ring-2 ring-sky-300">
             <div className="flex flex-wrap gap-1.5">
               {RECORD_TYPES.filter((t) => t !== "방문" || form.type === "방문").map((t) => ( // 새 이력에서는 "방문"을 고르지 않음 (기존 방문 이력 수정 시에만 표시)
-                <button type="button" key={t} onClick={() => setForm({ ...form, type: t })}
-                  className={`rounded-full border px-3 py-1.5 text-[13px] ${form.type === t ? "border-sky-700 bg-sky-700 font-bold text-white" : "border-slate-200 bg-white text-slate-500"}`}>{t}</button>
+                <Chip key={t} on={form.type === t} onClick={() => setForm({ ...form, type: t })}>{t}</Chip>
               ))}
             </div>
             <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
@@ -89,7 +89,7 @@ export default function RecordsTab({
         {records.length > 0 && !form && (
           <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
             {[["all", `전체 ${records.length}`], ...RECORD_TYPES.filter((t) => typeCount.has(t)).map((t) => [t, `${t} ${typeCount.get(t)}`])].map(([k, l]) => (
-              <button key={k} onClick={() => setFtype(k)} className={`shrink-0 rounded-full border px-3 py-1.5 text-[13px] ${ftype === k ? "border-sky-700 bg-sky-700 font-bold text-white" : "border-slate-200 bg-white text-slate-500"}`}>{l}</button>
+              <Chip key={k} on={ftype === k} onClick={() => setFtype(k)}>{l}</Chip>
             ))}
           </div>
         )}
