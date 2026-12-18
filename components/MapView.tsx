@@ -159,7 +159,7 @@ export default function MapView({
   const inSeg = (c: Customer, k: Seg) => {
     const d = nextDue(c);
     if (k === "visit") return visits.has(c.id);
-    if (k === "late") return !!d && d.date.slice(0, 7) < todayStr().slice(0, 7); // 지난 달들에서 밀린 것 전부
+    if (k === "plan") return !!d && d.date.slice(0, 7) <= todayStr().slice(0, 7); // 이번 달까지 가야 하는 전체 (밀린 것 포함)
     if (/^\d{4}-\d{2}$/.test(k)) return !!d && d.date.slice(0, 7) === k;
     if (k === "debt") return (balances.get(c.id) ?? 0) > 0;
     return true;
@@ -173,7 +173,7 @@ export default function MapView({
     base.forEach((c) => { const d = nextDue(c); const k = d?.date.slice(0, 7); if (k && k <= nx) m.set(k, (m.get(k) ?? 0) + 1); });
     return [...m].sort((a, b) => a[0].localeCompare(b[0]));
   }, [base]);
-  const segCount = useMemo(() => Object.fromEntries((["all", "visit", "late", "debt"] as Seg[]).map((k) => [k, base.filter((c) => inSeg(c, k)).length])) as Record<Seg, number>, [base, visits, balances]); // eslint-disable-line react-hooks/exhaustive-deps
+  const segCount = useMemo(() => Object.fromEntries((["all", "visit", "plan", "debt"] as Seg[]).map((k) => [k, base.filter((c) => inSeg(c, k)).length])) as Record<Seg, number>, [base, visits, balances]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = useMemo(() => { const l = base.filter((c) => inSeg(c, seg)); return seg === "visit" ? l.sort((a, b) => byVisit(visitInfo.get(a.id)!, visitInfo.get(b.id)!)) : l; }, [base, seg, visits, balances, visitInfo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 같은 좌표(같은 아파트·건물)에 있는 고객은 한 핀으로 묶는다 — 겹쳐서 안 보이는 일을 막기 위해
@@ -305,7 +305,7 @@ export default function MapView({
       )}
       <div className="flex items-center gap-2 pb-2">
         <div className="-ml-1 flex min-w-0 flex-1 gap-2 overflow-x-auto py-0.5 pl-1">
-          {chip("all", `전체 ${segCount.all}`)}{chip("visit", `🟣 방문 예정 ${segCount.visit}`)}{segCount.late > 0 && chip("late", `🔴 밀린 것 ${segCount.late}`)}{monthSegs.map(([m, n]) => chip(m, `${m < todayStr().slice(0, 7) ? "🔴" : "🟠"} ${Number(m.slice(5))}월 ${n}`))}{chip("debt", `₩ 미수금 ${segCount.debt}`)}
+          {chip("all", `전체 ${segCount.all}`)}{chip("visit", `🟣 방문 예정 ${segCount.visit}`)}{segCount.plan > 0 && chip("plan", `🟠 ${Number(todayStr().slice(5, 7))}월 전체 ${segCount.plan}`)}{monthSegs.map(([m, n]) => chip(m, `${m < todayStr().slice(0, 7) ? "🔴" : "🟠"} ${Number(m.slice(5))}월 ${n}`))}{chip("debt", `₩ 미수금 ${segCount.debt}`)}
         </div>
         <button onClick={() => setFsheet(true)} className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold ${sigungu ? "bg-sky-100 text-sky-800 ring-1 ring-sky-300" : "bg-white text-slate-600 ring-1 ring-slate-300"}`}>필터{sigungu ? " 1" : ""}</button>
       </div>
