@@ -33,7 +33,7 @@ export default function CallBoard({ items, month, visitBy, open, onCall, onMap }
   const [sheet, setSheet] = useState<Customer | null>(null);
 
   const kind = (x: PlanItem) => callKind(x.c, month);
-  const inW = (x: PlanItem, k: string) => k === "all" || (k === "late" ? x.im < month : x.im === k);
+  const inW = (x: PlanItem, k: string) => k === "all" || x.im === k;
   const inF = (x: PlanItem, k: Filter) => inW(x, w) && (k === "all" || (k === "todo" ? needsCall(kind(x)) : k === "ok" ? kind(x) === "ok" : kind(x) === "hold"));
   const count = (k: Filter) => items.filter((x) => inF(x, k)).length;
   const monthCounts = [...items.reduce((m, x) => m.set(x.im, (m.get(x.im) ?? 0) + 1), new Map<string, number>())].sort((a, b) => a[0].localeCompare(b[0]));
@@ -94,8 +94,7 @@ export default function CallBoard({ items, month, visitBy, open, onCall, onMap }
         </div>
       </div>
       <div className="mt-2 flex overflow-x-auto border-y border-b-slate-200 border-t-[1.5px] border-t-slate-900">
-        {strip("all", "전체 대상", items.length, "text-slate-900")}
-        {items.some((x) => x.im < month) && strip("late", "밀린 것", items.filter((x) => x.im < month).length, "text-red-600")}
+        {strip("all", `${Number(month.slice(5))}월 전체`, items.length, "text-slate-900")}
         {monthCounts.map(([m, n]) => strip(m, `${Number(m.slice(5))}월`, n, m < month ? "text-red-600" : "text-slate-900"))}
       </div>
       <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1">
