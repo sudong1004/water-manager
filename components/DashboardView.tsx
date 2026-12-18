@@ -1,4 +1,5 @@
 "use client";
+import { Card, CardLink, Chip, Empty } from "./ui";
 import type { VisitAct } from "./RecordsTab";
 import CallBoard, { type OnCall } from "./CallBoard";
 import type { PlanItem } from "../lib/calls";
@@ -7,15 +8,6 @@ import type { Customer, Payment, ServiceRecord } from "../lib/types";
 import { buildWorkItems, groupWork } from "../lib/worklog";
 import { addDays, todayStr, balanceOf, daysLeft, dueDate, dueLabel, dueTone, mdw, monthOf, nextDue, regionOf, thisMonth, timeLabel, visitItems, won } from "../lib/utils";
 
-function Card({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <section className="border-t-[1.5px] border-slate-900 pt-3">
-      <div className="mb-2 flex items-center justify-between"><h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">{title}</h2>{action}</div>
-      {children}
-    </section>
-  );
-}
-const Empty = ({ t }: { t: string }) => <p className="py-3 text-center text-sm text-slate-400">{t}</p>;
 
 const TYPE_ORDER = ["수납", "청구", "필터교체", "방문", "AS", "상담", "민원", "특이사항"];
 const PERIODS = [["all", "전체 기간"], ["7", "최근 7일"], ["30", "최근 30일"], ["90", "최근 3개월"]] as const;
@@ -54,8 +46,7 @@ function ActivityFeed({ customers, payments, records, open }: { customers: Custo
   shown.forEach((g) => byDate.set(g.date, [...(byDate.get(g.date) ?? []), g]));
   const reset = () => setLimit(10);
   const chip = (k: string, label: string) => (
-    <button key={k} onClick={() => { setType(k); reset(); }}
-      className={`shrink-0 rounded-full border px-3 py-1.5 text-[13px] ${type === k ? "border-sky-700 bg-sky-700 font-bold text-white" : "border-slate-200 bg-white text-slate-500"}`}>{label}</button>
+    <Chip key={k} on={type === k} onClick={() => { setType(k); reset(); }}>{label}</Chip>
   );
 
   return (
@@ -140,7 +131,7 @@ export default function DashboardView({
     <div className="space-y-5 px-4 pt-3">
       {visits.length > 0 && (
         <Card title={`방문 예정 ${visits.length}${visits.some((x) => daysLeft(x.v) < 0) ? ` · 지남 ${visits.filter((x) => daysLeft(x.v) < 0).length}` : ""}`}
-          action={<button onClick={() => setFoldVisits((v) => !v)} className="-my-1 flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-bold text-sky-700 active:bg-sky-50">{foldVisits ? "펼치기" : "접기"}<span className="text-base leading-none">{foldVisits ? "▼" : "▲"}</span></button>}>
+          action={<CardLink onClick={() => setFoldVisits((v) => !v)} chevron={foldVisits ? "down" : "up"}>{foldVisits ? "펼치기" : "접기"}</CardLink>}>
           <ul>{(foldVisits ? [] : visits).map(({ c, v, r, t }) => {
             const left = daysLeft(v);
             const memo = r.content.replace(/^전화 연락됨\s*·?\s*/, "").trim();
@@ -163,7 +154,7 @@ export default function DashboardView({
       )}
 
       {recent.length > 0 && (
-        <Card title="최근 방문" action={<button onClick={() => go("activity")} className="text-xs font-semibold text-sky-700">최근 활동 전체 ›</button>}>
+        <Card title="최근 방문" action={<CardLink onClick={() => go("activity")}>최근 활동 전체</CardLink>}>
           <ul>{recent.map((g) => (
             <li key={g.key}><button onClick={() => open(g.customerId)} className="flex w-full items-baseline gap-3 border-b border-slate-200 py-2.5 text-left active:bg-slate-50">
               <span className="w-[4.5rem] shrink-0 text-[14px] font-bold tabular-nums text-slate-700">{mdw(g.date)}</span>
@@ -208,7 +199,7 @@ export function InsightView({ kind, customers, payments, records, open, go }: {
     const total = debtors.reduce((s, x) => s + x.bal, 0);
     return (
       <div className="px-4 pt-4">
-        <Card title={`미수금 고객 · 총 ${won(total)}`} action={<button onClick={() => go("payments")} className="text-xs text-sky-700">수납 관리</button>}>
+        <Card title={`미수금 고객 · 총 ${won(total)}`} action={<CardLink onClick={() => go("payments")}>수납 관리</CardLink>}>
           {debtors.length === 0 ? <Empty t="미수금이 없습니다. (고객 상세 > 수납 탭에서 청구를 기록하면 계산)" /> : (
             <ul className="divide-y divide-slate-200">{debtors.map(({ c, bal }) => (
               <Row key={c.id} id={c.id} name={c.name} sub={`${regionOf(c).sigungu} ${regionOf(c).dong}`} badge={<span className="text-sm font-bold text-red-600">{won(bal)}</span>} />
