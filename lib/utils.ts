@@ -157,8 +157,10 @@ export function memoTime(text: string | undefined): number | null {
   const t = text ?? "";
   const clock = t.match(/(^|[^\d:])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])/); // lookbehind는 iOS 16.3 이하에서 앱이 안 열려 쓰지 않는다
   if (clock) return Number(clock[2]) * 60 + Number(clock[3]);
-  // 숫자만 붙여 쓴 24시간제 시각: "1100방문" "1530" (06:00~23:59만. 앞뒤에 숫자·하이픈이 붙거나 뒤가 년월일원호번동층이면 전화번호·연도·금액·호수라 제외)
-  const compact = t.match(/(^|[^\d:-])(0[6-9]|1\d|2[0-3])([0-5]\d)(?![\d:-]|[년월일원호번동층])/);
+  // 숫자만 붙여 쓴 24시간제 시각: "1100방문" "1030에서 1130사이" → 이어진 네 자리 (06:00~23:59).
+  // 전화번호(010-1234-5678, 01012345678)와 날짜(2026-12-20)는 먼저 지운다. 뒤가 년월일원호번동층이면 연도·금액·호수라 제외
+  const plain = t.replace(/\d{2,4}-\d{3,4}-\d{4}/g, " ").replace(/\d{4}[-./]\d{1,2}[-./]\d{1,2}/g, " ").replace(/\d{9,}/g, " ");
+  const compact = plain.match(/(^|[^\d:])(0[6-9]|1\d|2[0-3])([0-5]\d)(?![\d:]|[년월일원호번동층])/);
   if (compact) return Number(compact[2]) * 60 + Number(compact[3]);
   const m = t.match(/(오전|오후|아침|점심|낮|저녁|밤|새벽)?\s*(\d{1,2})\s*시(?!간)\s*(?:(\d{1,2})\s*분|(\d{2})(?![\d명개건호번동층원])|(반))?/); // "11시 30분" "11시30" "11시 반"
   if (!m) return null;
