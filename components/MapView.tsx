@@ -4,7 +4,7 @@ import type { Customer, ServiceRecord } from "../lib/types";
 import { api } from "../lib/api";
 import AddrLines from "./AddrLines";
 import AddrToggle from "./AddrToggle";
-import { byVisit, carriedFrom, carriedLabel, dueBucket, dueLabel, dueTone, fullAddr, firstPhone, hasCoord, inMonthPlan, mapAddress, mdw, nextDue, regionOf, roadFull, timeLabel, visitItems, won } from "../lib/utils";
+import { addDays, byVisit, dueBucket, dueLabel, dueTone, fullAddr, firstPhone, hasCoord, mapAddress, mdw, nextDue, regionOf, roadFull, timeLabel, todayStr, visitItems, won } from "../lib/utils";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare global { interface Window { kakao?: any } }
@@ -65,7 +65,7 @@ function geocode(kakao: any, c: Customer): Promise<Geo | null> {
     .then((r) => r ?? addrSearch(c.addr1.trim()));
 }
 
-type Seg = "all" | "visit" | "soon" | "debt"; // soon = 이번 달 (지연 포함)
+type Seg = string; // "all" | "visit" | "debt" | "YYYY-MM"(교환 예정일이 그 달인 고객, 지난 달 것도 그 달에 남는다)
 
 function pinColor(c: Customer, debt: boolean, visit = false) {
   const d = nextDue(c);
@@ -159,13 +159,20 @@ export default function MapView({
   const inSeg = (c: Customer, k: Seg) => {
     const d = nextDue(c);
     if (k === "visit") return visits.has(c.id);
-    if (k === "soon") return !!d && inMonthPlan(d.left); // 지연도 이번 달에 가야 하므로 한 묶음
+    if (/^\d{4}-\d{2}$/.test(k)) return !!d && d.date.slice(0, 7) === k;
     if (k === "debt") return (balances.get(c.id) ?? 0) > 0;
     return true;
   };
   // 지역·"연락된 곳만" 조건은 모든 버튼에 공통, 버튼 숫자는 그 조건 안에서 센다
   const base = useMemo(() => customers.filter((c) => hasCoord(c) && (!onlySet || onlySet.has(c.id)) && (!sigungu || regionOf(c).sigungu === sigungu)), [customers, onlySet, sigungu]);
-  const segCount = useMemo(() => Object.fromEntries((["all", "visit", "soon", "debt"] as Seg[]).map((k) => [k, base.filter((c) => inSeg(c, k)).length])) as Record<Seg, number>, [base, visits, balances]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 달 버튼: 지난 달(밀린 건) · 이번 달 · 다음 달까지, 그 달에 교환 예정인 고객이 있는 달만
+  const monthSegs = useMemo(() => {
+    const t = todayStr().slice(0, 7), nx = addDays(`${t}-01`, 32).slice(0, 7);
+    const m = new Map<string, number>();
+    base.forEach((c) => { const d = nextDue(c); const k = d?.date.slice(0, 7); if (k && k <= nx) m.set(k, (m.get(k) ?? 0) + 1); });
+    return [...m].sort((a, b) => a[0].localeCompare(b[0]));
+  }, [base]);
+  const segCount = useMemo(() => Object.fromEntries((["all", "visit", "debt"] as Seg[]).map((k) => [k, base.filter((c) => inSeg(c, k)).length])) as Record<Seg, number>, [base, visits, balances]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = useMemo(() => { const l = base.filter((c) => inSeg(c, seg)); return seg === "visit" ? l.sort((a, b) => byVisit(visitInfo.get(a.id)!, visitInfo.get(b.id)!)) : l; }, [base, seg, visits, balances, visitInfo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 같은 좌표(같은 아파트·건물)에 있는 고객은 한 핀으로 묶는다 — 겹쳐서 안 보이는 일을 막기 위해
@@ -251,7 +258,6 @@ export default function MapView({
         <div className="mt-2 flex flex-wrap gap-1.5">
           {visits.has(c.id) && <span className="rounded-full bg-violet-600 px-2.5 py-1 text-xs font-bold text-white">방문 예정 {mdw(visits.get(c.id)!)}{visitInfo.get(c.id)?.t != null ? ` ${timeLabel(visitInfo.get(c.id)!.t)}` : ""}</span>}
           {due && <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${dueTone(due.left)}`}>{due.filter.name} {dueLabel(due.left)}</span>}
-          {carriedFrom(due) && <span className="rounded-full border border-red-300 bg-white px-2.5 py-1 text-xs font-bold text-red-700">{carriedLabel(carriedFrom(due)!)}</span>}
           {bal > 0 && <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-bold text-red-700">미수 {won(bal)}</span>}
         </div>
         <div className="mt-3 grid grid-cols-4 gap-2">
@@ -298,7 +304,7 @@ export default function MapView({
       )}
       <div className="flex items-center gap-2 pb-2">
         <div className="-ml-1 flex min-w-0 flex-1 gap-2 overflow-x-auto py-0.5 pl-1">
-          {chip("all", `전체 ${segCount.all}`)}{chip("visit", `🟣 방문 예정 ${segCount.visit}`)}{chip("soon", `🟠 이번 달(지연 포함) ${segCount.soon}`)}{chip("debt", `₩ 미수금 ${segCount.debt}`)}
+          {chip("all", `전체 ${segCount.all}`)}{chip("visit", `🟣 방문 예정 ${segCount.visit}`)}{monthSegs.map(([m, n]) => chip(m, `${m < todayStr().slice(0, 7) ? "🔴" : "🟠"} ${Number(m.slice(5))}월 ${n}`))}{chip("debt", `₩ 미수금 ${segCount.debt}`)}
         </div>
         <button onClick={() => setFsheet(true)} className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold ${sigungu ? "bg-sky-100 text-sky-800 ring-1 ring-sky-300" : "bg-white text-slate-600 ring-1 ring-slate-300"}`}>필터{sigungu ? " 1" : ""}</button>
       </div>
