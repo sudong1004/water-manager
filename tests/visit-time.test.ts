@@ -26,3 +26,13 @@ describe("byVisit: 날짜 → 시간 → 이름", () => {
     expect(l.sort(byVisit).map((i) => i.c.name)).toEqual(["다", "라", "나", "가"]);
   });
 });
+
+describe("memoTime: 숫자만 붙여 쓴 시각", () => {
+  it.each([["1100방문", 11 * 60], ["1530 방문", 15 * 60 + 30], ["방문 0900", 9 * 60]])("%s", (t, min) => expect(memoTime(t)).toBe(min));
+  it("전화번호·연도·범위 밖 숫자는 시각으로 보지 않음", () => {
+    expect(memoTime("010-1234-5678")).toBeNull();
+    expect(memoTime("2026년")).toBeNull();
+    expect(memoTime("0100")).toBeNull();
+    expect(memoTime("12345")).toBeNull(); expect(memoTime("1500원")).toBeNull(); expect(memoTime("1503호")).toBeNull();
+  });
+});

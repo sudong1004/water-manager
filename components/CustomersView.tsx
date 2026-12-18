@@ -51,6 +51,7 @@ export default function CustomersView({
     return {
       all: rows.length,
       visit: visitList.length,
+      late: rows.filter((r) => r.due && monthOfDue(r.due) < month).length, // 지난 달들에서 밀린 것 전부
       none: rows.filter((r) => !r.due).length,
       months: [...months].sort((x, y) => x[0].localeCompare(y[0])),
     };
@@ -73,6 +74,7 @@ export default function CustomersView({
     const r = rows.filter(({ c, due, rg }) => {
       if (seg === "visit" && !visitBy.has(c.id)) return false;
       if (seg === "none" && due) return false;
+      if (seg === "late" && !(due && monthOfDue(due) < month)) return false;
       if (/^\d{4}-\d{2}$/.test(seg) && !(due && monthOfDue(due) === seg)) return false;
       if (mgmt && c.mgmtType !== mgmt) return false;
       if (sigungu && rg.sigungu !== sigungu) return false;
@@ -98,10 +100,11 @@ export default function CustomersView({
 
   const thisYear = todayStr().slice(0, 4);
   const monthLabel = (m: string) => `${m.slice(0, 4) !== thisYear ? `${m.slice(2, 4)}년 ` : ""}${Number(m.slice(5))}월`;
-  const past = (k: Seg) => /^\d{4}-\d{2}$/.test(k) && k < month; // 이미 지난 달 = 밀린 건
+  const past = (k: Seg) => k === "late" || (/^\d{4}-\d{2}$/.test(k) && k < month); // 이미 지난 달 = 밀린 건
   const segs: { k: Seg; label: string; n: number }[] = [
     { k: "all", label: "전체", n: counts.all },
     ...(counts.visit ? [{ k: "visit", label: "방문 예정", n: counts.visit }] : []),
+    ...(counts.late ? [{ k: "late", label: "밀린 것", n: counts.late }] : []), // 지난 달들에서 밀린 것 전부 (아래 달별 칩과 겹침)
     ...counts.months.map(([m, n]) => ({ k: m, label: monthLabel(m), n })), // 지난 달 것은 빨간 칩
     ...(counts.none ? [{ k: "none", label: "교환 정보 없음", n: counts.none }] : []),
   ];
