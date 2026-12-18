@@ -41,3 +41,13 @@ describe("memoTime: 숫자만 붙여 쓴 시각", () => {
     expect(memoTime("12345")).toBeNull(); expect(memoTime("1500원")).toBeNull(); expect(memoTime("1503호")).toBeNull();
   });
 });
+
+describe("memoTime: 시각 범위", () => {
+  it.each([["1030-1130", 10 * 60 + 30], ["1030에서 1130사이", 10 * 60 + 30], ["1100에서1200사이", 11 * 60], ["1100-1200 방문", 11 * 60], ["1100~1200", 11 * 60]])("%s", (t, min) => expect(memoTime(t)).toBe(min));
+  it("전화번호는 여전히 제외", () => { expect(memoTime("010-1234-5678")).toBeNull(); expect(memoTime("010-1030-1130")).toBeNull(); });
+});
+
+describe("memoTime: 전화번호·날짜 제외", () => {
+  it.each(["010-1234-5678", "01012345678", "02-123-4567 연락", "2026-12-20", "2026.12.20", "010-1030-1130"])("%s", (t) => expect(memoTime(t)).toBeNull());
+  it("전화번호와 같이 있어도 시각은 읽음", () => expect(memoTime("010-1234-5678 1100방문")).toBe(11 * 60));
+});
