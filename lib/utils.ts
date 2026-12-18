@@ -160,7 +160,7 @@ export function memoTime(text: string | undefined): number | null {
   // 숫자만 붙여 쓴 24시간제 시각: "1100방문" "1530" (06:00~23:59만. 앞뒤에 숫자·하이픈이 붙거나 뒤가 년월일원호번동층이면 전화번호·연도·금액·호수라 제외)
   const compact = t.match(/(^|[^\d:-])(0[6-9]|1\d|2[0-3])([0-5]\d)(?![\d:-]|[년월일원호번동층])/);
   if (compact) return Number(compact[2]) * 60 + Number(compact[3]);
-  const m = t.match(/(오전|오후|아침|점심|낮|저녁|밤|새벽)?\s*(\d{1,2})\s*시(?!간)\s*(?:(\d{1,2})\s*분|(반))?/);
+  const m = t.match(/(오전|오후|아침|점심|낮|저녁|밤|새벽)?\s*(\d{1,2})\s*시(?!간)\s*(?:(\d{1,2})\s*분|(\d{2})(?![\d명개건호번동층원])|(반))?/); // "11시 30분" "11시30" "11시 반"
   if (!m) return null;
   let h = Number(m[2]);
   if (h > 24) return null;
@@ -169,7 +169,7 @@ export function memoTime(text: string | undefined): number | null {
   else if (p === "낮" || p === "점심") { if (h < 11) h += 12; }
   else if (p === "오전" || p === "아침" || p === "새벽") { if (h === 12) h = 0; }
   else if (h >= 1 && h <= 6) h += 12;
-  return (h % 24) * 60 + (m[4] ? 30 : m[3] ? Number(m[3]) : 0);
+  return (h % 24) * 60 + (m[5] ? 30 : m[3] ? Number(m[3]) : m[4] ? Number(m[4]) : 0);
 }
 export function timeLabel(min: number | null): string {
   if (min == null) return "";
