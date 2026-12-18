@@ -125,6 +125,7 @@ export default function DashboardView({
   ));
 
 
+  const [allVisits, setAllVisits] = useState(false); // 방문 예정 카드: 기본 8명, 눌러서 전체
   const visits = visitItems(customers, records); // 날짜 → 메모에 적힌 시간 순
   const visitBy = new Map(visits.map((x) => [x.c.id, x]));
 
@@ -138,8 +139,9 @@ export default function DashboardView({
   return (
     <div className="space-y-5 px-4 pt-3">
       {visits.length > 0 && (
-        <Card title={`방문 예정 ${visits.length}${visits.some((x) => daysLeft(x.v) < 0) ? ` · 지남 ${visits.filter((x) => daysLeft(x.v) < 0).length}` : ""}`}>
-          <ul>{visits.slice(0, 8).map(({ c, v, r, t }) => {
+        <Card title={`방문 예정 ${visits.length}${visits.some((x) => daysLeft(x.v) < 0) ? ` · 지남 ${visits.filter((x) => daysLeft(x.v) < 0).length}` : ""}`}
+          action={visits.length > 8 ? <button onClick={() => setAllVisits((v) => !v)} className="text-xs font-semibold text-sky-700">{allVisits ? "접기 ‹" : `전체 ${visits.length}명 ›`}</button> : undefined}>
+          <ul>{(allVisits ? visits : visits.slice(0, 8)).map(({ c, v, r, t }) => {
             const left = daysLeft(v);
             const memo = r.content.replace(/^전화 연락됨\s*·?\s*/, "").trim();
             return (
