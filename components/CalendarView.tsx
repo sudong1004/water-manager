@@ -1,4 +1,5 @@
 "use client";
+import { Chevron, Chip } from "./ui";
 import { useMemo, useState } from "react";
 import type { Customer, Payment, ServiceRecord } from "../lib/types";
 import { RECORD_TYPES } from "../lib/types";
@@ -163,12 +164,12 @@ export default function CalendarView({
       {/* 달력 */}
       <section className="border-t-[1.5px] border-slate-900 pt-3">
         <div className="mb-2 flex items-center justify-between">
-          <button onClick={() => shift(-1)} className="rounded-lg px-3 py-2 text-lg text-slate-600 active:bg-slate-100" aria-label="이전 달">‹</button>
+          <button onClick={() => shift(-1)} className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-600 active:bg-slate-100" aria-label="이전 달"><Chevron dir="left" /></button>
           <div className="flex items-center gap-2">
             <h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">{y}년 {mo}월</h2>
             <button onClick={() => { setMonth(today.slice(0, 7)); setSel(today); }} className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">오늘</button>
           </div>
-          <button onClick={() => shift(1)} className="rounded-lg px-3 py-2 text-lg text-slate-600 active:bg-slate-100" aria-label="다음 달">›</button>
+          <button onClick={() => shift(1)} className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-600 active:bg-slate-100" aria-label="다음 달"><Chevron dir="right" /></button>
         </div>
         <div className="grid grid-cols-7 text-center text-xs font-semibold text-slate-400">
           {WEEK.map((w, i) => <div key={w} className={`py-1 ${i === 0 ? "text-red-400" : i === 6 ? "text-blue-400" : ""}`}>{w}</div>)}
@@ -240,7 +241,7 @@ export default function CalendarView({
             <span className="block text-sm font-bold text-sky-800">기간별 업무 내역 · 문서로 저장</span>
             <span className="mt-0.5 block text-xs text-slate-500">기간을 정해 내가 한 일을 엑셀·인쇄(PDF)로 뽑아 PC 프로그램에 입력할 때 쓰세요.</span>
           </span>
-          <span className="shrink-0 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{reportOpen ? "접기" : "펼치기"}</span>
+          <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-slate-100 py-1.5 pl-3 pr-2 text-sm font-bold text-sky-700">{reportOpen ? "접기" : "펼치기"}<Chevron dir={reportOpen ? "up" : "down"} /></span>
         </button>
         {reportOpen && (<>
         <div className="mt-3 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
@@ -254,7 +255,7 @@ export default function CalendarView({
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {ALL_TYPES.map((t) => (
-            <button key={t} onClick={() => toggleType(t)} className={`rounded-full border px-3 py-1.5 text-[13px] ${types.includes(t) ? "border-sky-700 bg-sky-700 font-bold text-white" : "border-slate-200 bg-white text-slate-400"}`}>{t}</button>
+            <Chip key={t} on={types.includes(t)} onClick={() => toggleType(t)}>{t}</Chip>
           ))}
         </div>
         <label className="mt-3 flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} className="h-4 w-4" /> PC에 아직 입력 안 한 것만</label>

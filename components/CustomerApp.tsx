@@ -1,4 +1,5 @@
 "use client";
+import { Chevron } from "./ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CallLog, Customer, Payment, ServiceRecord } from "../lib/types";
 import { balanceOf, emptyCustomer, pendingVisitRecord, thisMonth, todayStr } from "../lib/utils";
@@ -286,7 +287,7 @@ export default function CustomerApp() {
           {tab === "calendar" && <CalendarView customers={list} payments={payments} records={records} open={open} reload={load} notify={setToast} />}
           {MORE_PAGES.includes(tab) && tab !== "more" && (
             <div className="sticky top-[57px] z-10 border-b border-slate-200 bg-white/95 px-2 py-1.5 backdrop-blur">
-              <button onClick={() => setTab("more")} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-semibold text-sky-700 active:bg-slate-100">‹ 더보기 <span className="font-bold text-slate-900">· {PAGE_TITLE[tab]}</span></button>
+              <button onClick={() => setTab("more")} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-semibold text-sky-700 active:bg-slate-100"><Chevron dir="left" />더보기 <span className="font-bold text-slate-900">· {PAGE_TITLE[tab]}</span></button>
             </div>
           )}
           {(tab === "activity" || tab === "debt" || tab === "recent" || tab === "regions") && <InsightView kind={tab} customers={list} payments={payments} records={records} open={open} go={go} />}

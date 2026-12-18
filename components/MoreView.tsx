@@ -1,4 +1,5 @@
 "use client";
+import { Chevron } from "./ui";
 
 const IC = (d: React.ReactNode) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
 const ICONS: Record<string, React.ReactNode> = {
@@ -46,7 +47,7 @@ export default function MoreView({ go, trashCount }: { go: (t: Dest) => void; tr
                     <span className="block truncate text-xs text-slate-500">{r.desc}</span>
                   </span>
                   {r.badge ? <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">{r.badge}</span> : null}
-                  <span className="text-slate-400">›</span>
+                  <Chevron className="text-slate-400" />
                 </button>
               </li>
             ))}

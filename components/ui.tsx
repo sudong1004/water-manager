@@ -36,6 +36,6 @@ export const Empty = ({ t }: { t: string }) => <p className="py-3 text-center te
 /** 필터 칩 하나. on = 선택됨 */
 export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button onClick={onClick} className={`shrink-0 rounded-full border px-3 py-1.5 text-[13px] ${on ? "border-sky-700 bg-sky-700 font-bold text-white" : "border-slate-200 bg-white text-slate-500"}`}>{children}</button>
+    <button type="button" onClick={onClick} className={`shrink-0 rounded-full border px-3 py-1.5 text-[13px] ${on ? "border-sky-700 bg-sky-700 font-bold text-white" : "border-slate-200 bg-white text-slate-500"}`}>{children}</button>
   );
 }
