@@ -5,7 +5,7 @@ import type { PlanItem } from "../lib/calls";
 import { useMemo, useState } from "react";
 import type { Customer, Payment, ServiceRecord } from "../lib/types";
 import { buildWorkItems, groupWork } from "../lib/worklog";
-import { addDays, todayStr, balanceOf, daysLeft, dueDate, dueLabel, dueTone, mdw, monthOf, nextDue, pendingVisitRecord, regionOf, thisMonth, won } from "../lib/utils";
+import { addDays, todayStr, balanceOf, daysLeft, dueDate, dueLabel, dueTone, mdw, monthOf, nextDue, regionOf, thisMonth, timeLabel, visitItems, won } from "../lib/utils";
 
 function Card({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -128,10 +128,8 @@ export default function DashboardView({
   const curItems = planItems.filter((x) => x.im === month);
 
 
-  const recBy = new Map<string, ServiceRecord[]>();
-  records.forEach((r) => recBy.set(r.customerId, [...(recBy.get(r.customerId) ?? []), r]));
-  const visits = customers.map((c) => { const r = pendingVisitRecord(recBy.get(c.id) ?? []); return { c, v: r?.nextVisit ?? "", r }; }).filter((x) => x.r) as { c: Customer; v: string; r: ServiceRecord }[];
-  visits.sort((a, b) => a.v.localeCompare(b.v));
+  const visits = visitItems(customers, records); // 날짜 → 메모에 적힌 시간 순
+  const visitBy = new Map(visits.map((x) => [x.c.id, x]));
 
   // 최근 방문: 방문·AS·필터교체 이력, 같은 고객·같은 날은 한 줄
   const recent = useMemo(() => groupWork(buildWorkItems(customers, [], records.filter((r) => ["방문", "AS", "필터교체"].includes(r.type)))).slice(0, 3), [customers, records]);
@@ -144,7 +142,7 @@ export default function DashboardView({
     <div className="space-y-5 px-4 pt-3">
       {visits.length > 0 && (
         <Card title={`방문 예정 ${visits.length}${visits.some((x) => daysLeft(x.v) < 0) ? ` · 지남 ${visits.filter((x) => daysLeft(x.v) < 0).length}` : ""}`}>
-          <ul>{visits.slice(0, 8).map(({ c, v, r }) => {
+          <ul>{visits.slice(0, 8).map(({ c, v, r, t }) => {
             const left = daysLeft(v);
             const memo = r.content.replace(/^전화 연락됨\s*·?\s*/, "").trim();
             return (
@@ -153,6 +151,7 @@ export default function DashboardView({
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="text-[19px] font-extrabold leading-none tracking-tight tabular-nums text-slate-900">{mdw(v).replace(/\(.*/, "")}<span className="ml-1 text-[15px] font-bold text-slate-600">{mdw(v).replace(/^[^(]*/, "")}</span></span>
                     <span className={`rounded px-2 py-0.5 text-[13px] font-bold ${dueTone(left)}`}>{dueLabel(left)}</span>
+                    {t != null && <span className="text-[14px] font-bold text-violet-700">{timeLabel(t)}</span>}
                   </div>
                   <div className="mt-1.5 truncate text-base font-bold tracking-tight">{c.name}<span className="ml-1.5 text-[13px] font-normal text-slate-500">{regionOf(c).sigungu} {regionOf(c).dong}</span></div>
                   {memo && <div className="mt-0.5 break-words text-[14px] font-semibold text-slate-800">{memo}</div>}
@@ -186,7 +185,7 @@ export default function DashboardView({
         </button>
       </div>
 
-      <CallBoard items={curItems} month={month} open={open} onCall={onCall} onMap={onMap} />
+      <CallBoard items={curItems} month={month} visitBy={visitBy} open={open} onCall={onCall} onMap={onMap} />
     </div>
   );
 }

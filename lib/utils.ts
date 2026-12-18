@@ -151,6 +151,50 @@ export function pendingVisitRecord(records: ServiceRecord[]): ServiceRecord | nu
 }
 export const pendingVisit = (records: ServiceRecord[]): string | null => pendingVisitRecord(records)?.nextVisit ?? null;
 
+/** 메모에 적힌 방문 시간을 분 단위(0~1439)로 읽는다. 예) "저녁 6시" "오후 2시 30분" "14:30" "3시 반". 없으면 null.
+ *  오전/오후 표시가 없고 1~6시면 오후로 본다. "6시간" 같은 말은 시간으로 보지 않는다. */
+export function memoTime(text: string | undefined): number | null {
+  const t = text ?? "";
+  const clock = t.match(/(?<![\d:])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])/);
+  if (clock) return Number(clock[1]) * 60 + Number(clock[2]);
+  const m = t.match(/(오전|오후|아침|점심|낮|저녁|밤|새벽)?\s*(\d{1,2})\s*시(?!간)\s*(?:(\d{1,2})\s*분|(반))?/);
+  if (!m) return null;
+  let h = Number(m[2]);
+  if (h > 24) return null;
+  const p = m[1];
+  if (p === "오후" || p === "저녁" || p === "밤") { if (h < 12) h += 12; }
+  else if (p === "낮" || p === "점심") { if (h < 11) h += 12; }
+  else if (p === "오전" || p === "아침" || p === "새벽") { if (h === 12) h = 0; }
+  else if (h >= 1 && h <= 6) h += 12;
+  return (h % 24) * 60 + (m[4] ? 30 : m[3] ? Number(m[3]) : 0);
+}
+export function timeLabel(min: number | null): string {
+  if (min == null) return "";
+  const h = Math.floor(min / 60), m = min % 60;
+  return `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}시${m ? ` ${m}분` : ""}`;
+}
+export type VisitItem = { c: Customer; v: string; r: ServiceRecord; t: number | null };
+/** 방문 예정 순서: 날짜 → 시간(메모에 적힌 것, 없으면 그날 맨 뒤) → 이름 */
+export const byVisit = (a: { v: string; t: number | null; c: { name: string } }, b: { v: string; t: number | null; c: { name: string } }) =>
+  a.v.localeCompare(b.v) || (a.t ?? 9999) - (b.t ?? 9999) || a.c.name.localeCompare(b.c.name, "ko");
+/** 방문 예정이 남은 고객들을 날짜·시간순으로 */
+export function visitItems(customers: Customer[], records: ServiceRecord[]): VisitItem[] {
+  const by = new Map<string, ServiceRecord[]>();
+  records.forEach((r) => by.set(r.customerId, [...(by.get(r.customerId) ?? []), r]));
+  const out: VisitItem[] = [];
+  customers.forEach((c) => { const r = pendingVisitRecord(by.get(c.id) ?? []); if (r) out.push({ c, v: r.nextVisit, r, t: memoTime(r.content) }); });
+  return out.sort(byVisit);
+}
+/** 이번 달 이전에 예정이었는데 아직 못 한 지연이면 원래 예정 월(YYYY-MM), 아니면 null */
+export const carriedFrom = (d: { date: string; left: number } | null): string | null => {
+  if (!d || d.left >= 0) return null;
+  const m = d.date.slice(0, 7);
+  return m < todayStr().slice(0, 7) ? m : null;
+};
+export const carriedLabel = (m: string) => `${Number(m.slice(5))}월분`;
+/** 달 단위 교환 대상인가: 지연이거나 이번 달 예정 (지연도 이번 달에 가야 하므로 한 묶음) */
+export const inMonthPlan = (left: number) => dueBucket(left) !== "later";
+
 // ───────── 지도 ─────────
 /** 지도 검색용 주소: 주소1 + 주소2의 번지까지만 (동·호수, 아파트명 제거) */
 export function mapAddress(c: Pick<Customer, "addr1" | "addr2">): string {

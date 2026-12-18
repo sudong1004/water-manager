@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { byVisit, memoTime, timeLabel } from "../lib/utils";
+
+describe("memoTime: 메모에서 방문 시간 읽기", () => {
+  it.each([
+    ["전화 통화, 목요일 저녁 6시 가능", 18 * 60],
+    ["오후 2시 30분", 14 * 60 + 30],
+    ["14:30", 14 * 60 + 30],
+    ["3시 반", 15 * 60 + 30],
+    ["오전 9시", 9 * 60],
+    ["낮 12시", 12 * 60],
+    ["오전 12시", 0],
+  ])("%s", (t, min) => expect(memoTime(t)).toBe(min));
+  it("시간이 없거나 '6시간'은 null", () => {
+    expect(memoTime("")).toBeNull();
+    expect(memoTime("오후만 가능")).toBeNull();
+    expect(memoTime("6시간 걸림")).toBeNull();
+  });
+  it("라벨", () => { expect(timeLabel(18 * 60)).toBe("오후 6시"); expect(timeLabel(null)).toBe(""); });
+});
+
+describe("byVisit: 날짜 → 시간 → 이름", () => {
+  it("같은 날은 시간 빠른 순, 시간 없는 건 맨 뒤", () => {
+    const x = (v: string, t: number | null, name: string) => ({ v, t, c: { name } });
+    const l = [x("2026-12-20", null, "가"), x("2026-12-20", 18 * 60, "나"), x("2026-12-19", 20 * 60, "다"), x("2026-12-20", 9 * 60, "라")];
+    expect(l.sort(byVisit).map((i) => i.c.name)).toEqual(["다", "라", "나", "가"]);
+  });
+});

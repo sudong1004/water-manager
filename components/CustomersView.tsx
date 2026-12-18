@@ -3,10 +3,10 @@ import { useMemo, useState } from "react";
 import type { Customer } from "../lib/types";
 import AddrLines from "./AddrLines";
 import AddrToggle from "./AddrToggle";
-import { dueLabel, dueTone, firstPhone, fullAddr, nextDue, pendingVisit, phones, regionOf, toCSV, todayStr, won } from "../lib/utils";
+import { byVisit, carriedFrom, carriedLabel, dueLabel, dueTone, firstPhone, fullAddr, nextDue, phones, regionOf, thisMonth, timeLabel, toCSV, todayStr, visitItems, won } from "../lib/utils";
 import type { ServiceRecord } from "../lib/types";
 
-type Seg = string; // "all" | "overdue" | "none"(교환 정보 없음) | "YYYY-MM"(그 달 교환 예정)
+type Seg = string; // "all" | "visit"(방문 예정) | "overdue"(이번 달 중 지연만) | "none"(교환 정보 없음) | "YYYY-MM"(그 달 교환 예정, 지연은 이번 달에 포함)
 type Sort = "due" | "region" | "name" | "recent";
 
 const PhoneIcon = () => (
@@ -41,12 +41,19 @@ export default function CustomersView({
   const [fsheet, setFsheet] = useState(false); // 필터 창 (관리방법 · 미수금만 · 주소 표기)
 
   const rows = useMemo(() => customers.map((c) => ({ c, due: nextDue(c), rg: regionOf(c) })), [customers]);
+  const visitList = useMemo(() => visitItems(customers, records), [customers, records]); // 날짜 → 시간순
+  const visitBy = useMemo(() => new Map(visitList.map((x) => [x.c.id, x])), [visitList]);
+  const month = thisMonth();
+  /** 교환 대상 달: 지연은 이번 달로 묶는다 */
+  const monthOfDue = (due: { date: string; left: number }) => (due.left < 0 ? month : due.date.slice(0, 7));
   const counts = useMemo(() => {
     const months = new Map<string, number>();
-    rows.forEach((r) => { if (r.due && r.due.left >= 0) { const m = r.due.date.slice(0, 7); months.set(m, (months.get(m) ?? 0) + 1); } });
+    rows.forEach((r) => { if (r.due) { const m = monthOfDue(r.due); months.set(m, (months.get(m) ?? 0) + 1); } });
     return {
       all: rows.length,
+      visit: visitList.length,
       overdue: rows.filter((r) => r.due && r.due.left < 0).length,
+      carried: rows.filter((r) => carriedFrom(r.due)).length,
       none: rows.filter((r) => !r.due).length,
       months: [...months].sort((x, y) => x[0].localeCompare(y[0])),
     };
@@ -67,9 +74,11 @@ export default function CustomersView({
     const kw = q.trim().toLowerCase();
     const kd = kw.replace(/\D/g, "");
     const r = rows.filter(({ c, due, rg }) => {
+      if (seg === "visit" && !visitBy.has(c.id)) return false;
       if (seg === "overdue" && !(due && due.left < 0)) return false;
+      if (seg === "carried" && !carriedFrom(due)) return false;
       if (seg === "none" && due) return false;
-      if (/^\d{4}-\d{2}$/.test(seg) && !(due && due.left >= 0 && due.date.slice(0, 7) === seg)) return false;
+      if (/^\d{4}-\d{2}$/.test(seg) && !(due && monthOfDue(due) === seg)) return false;
       if (mgmt && c.mgmtType !== mgmt) return false;
       if (sigungu && rg.sigungu !== sigungu) return false;
       if (dong && rg.dong !== dong) return false;
@@ -78,14 +87,14 @@ export default function CustomersView({
       if ([c.id, c.name, c.contactPerson, fullAddr(c), c.roadAddr ?? "", c.note1, c.note2, c.memo, c.model].join(" ").toLowerCase().includes(kw)) return true;
       return kd.length >= 3 && [c.mobile1, c.mobile2, c.tel1, c.tel2].some((p) => p.replace(/\D/g, "").includes(kd));
     });
+    if (seg === "visit") return [...r].sort((a, b) => byVisit(visitBy.get(a.c.id)!, visitBy.get(b.c.id)!)); // 방문 예정은 날짜·시간순
     return [...r].sort((a, b) =>
       sort === "name" ? a.c.name.localeCompare(b.c.name, "ko")
       : sort === "region" ? a.rg.sigungu.localeCompare(b.rg.sigungu, "ko") || a.rg.dong.localeCompare(b.rg.dong, "ko") || a.c.addr2.localeCompare(b.c.addr2, "ko")
       : sort === "recent" ? b.c.regDate.localeCompare(a.c.regDate) || Number(b.c.id) - Number(a.c.id)
       : (a.due?.left ?? 99999) - (b.due?.left ?? 99999));
-  }, [rows, q, seg, mgmt, sigungu, dong, debtOnly, sort, balances]);
+  }, [rows, q, seg, mgmt, sigungu, dong, debtOnly, sort, balances, visitBy]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const visitOf = (id: string) => pendingVisit(records.filter((r) => r.customerId === id));
   function download() {
     const blob = new Blob([toCSV(shown.map((s) => s.c))], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
@@ -95,8 +104,13 @@ export default function CustomersView({
   const thisYear = todayStr().slice(0, 4);
   const monthLabel = (m: string) => `${m.slice(0, 4) !== thisYear ? `${m.slice(2, 4)}년 ` : ""}${Number(m.slice(5))}월`;
   const segs: { k: Seg; label: string; n: number }[] = [
-    { k: "all", label: "전체", n: counts.all }, { k: "overdue", label: "지연", n: counts.overdue },
-    ...counts.months.map(([m, n]) => ({ k: m, label: monthLabel(m), n })),
+    { k: "all", label: "전체", n: counts.all },
+    ...(counts.visit ? [{ k: "visit", label: "방문 예정", n: counts.visit }] : []),
+    ...counts.months.flatMap(([m, n]) => [
+      { k: m, label: m === month ? `${monthLabel(m)} (지연 포함)` : monthLabel(m), n },
+      ...(m === month && counts.overdue ? [{ k: "overdue", label: "└ 지연만", n: counts.overdue }] : []),
+      ...(m === month && counts.carried ? [{ k: "carried", label: "└ 이전 달 지연", n: counts.carried }] : []), // 지연도 이번 달 안에 들어 있고, 따로 보고 싶을 때만
+    ]),
     ...(counts.none ? [{ k: "none", label: "교환 정보 없음", n: counts.none }] : []),
   ];
   // 지역·정렬 선택: 눌러서 고르는 칸임이 보이도록 테두리 + ▾. 지역을 골랐으면 파랗게 표시
@@ -117,7 +131,7 @@ export default function CustomersView({
       </div>
       <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1">
         {segs.map((s) => (
-          <button key={s.k} onClick={() => setSeg(s.k)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] ${seg === s.k ? (s.k === "overdue" ? "border-red-600 bg-red-600 font-bold text-white" : "border-sky-700 bg-sky-700 font-bold text-white") : s.k === "overdue" ? "border-red-200 bg-white text-red-700" : "border-slate-200 bg-white text-slate-500"}`}>
+          <button key={s.k} onClick={() => setSeg(s.k)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] ${seg === s.k ? (s.k === "overdue" || s.k === "carried" ? "border-red-600 bg-red-600 font-bold text-white" : "border-sky-700 bg-sky-700 font-bold text-white") : (s.k === "overdue" || s.k === "carried") ? "border-red-200 bg-white text-red-700" : "border-slate-200 bg-white text-slate-500"}`}>
             {s.label} <span className={seg === s.k ? "opacity-90" : "text-slate-400"}>{s.n}</span>
           </button>
         ))}
@@ -163,7 +177,7 @@ export default function CustomersView({
             const header = group && group !== lastGroup ? group : "";
             if (group) lastGroup = group;
             const bal = balances.get(c.id) ?? 0;
-            const visit = visitOf(c.id);
+            const vi = visitBy.get(c.id);
             return (
               <li key={c.id} className="contents">
                 {header && <div className="col-span-full mt-3 border-l-4 border-sky-700 bg-sky-100 px-3 py-2 text-[15px] font-extrabold text-sky-900">{header}</div>}
@@ -172,6 +186,7 @@ export default function CustomersView({
                     <div className="flex items-center gap-2">
                       <span className="truncate text-base font-bold tracking-tight">{c.name}{c.contactPerson && <span className="ml-1.5 text-sm font-normal text-slate-500">({c.contactPerson})</span>}</span>
                       {due && <span className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-bold ${dueTone(due.left)}`}>{dueLabel(due.left)}</span>}
+                      {carriedFrom(due) && <span className="shrink-0 rounded border border-red-300 bg-white px-1.5 py-0.5 text-[11px] font-bold text-red-700">{carriedLabel(carriedFrom(due)!)}</span>}
                     </div>
                     <div className="mt-1 text-[13px] leading-snug text-slate-700"><AddrLines c={c} /></div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[13px]">
@@ -180,10 +195,10 @@ export default function CustomersView({
                       {due && <span className="text-slate-500">· {due.filter.name} {due.date.slice(5).replace("-", "/")}</span>}
                     </div>
                     <div className="mt-1 text-xs text-slate-500">No.{c.id} · {c.mgmtType || "-"}{c.monthlyFee > 0 ? ` · 월 ${won(c.monthlyFee)}` : ""} · 등록 {c.regDate.slice(5).replace("-", "/")}</div>
-                    {(bal > 0 || visit) && (
+                    {(bal > 0 || vi) && (
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {bal > 0 && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">미수 {won(bal)}</span>}
-                        {visit && <span className="rounded-full border border-sky-700 bg-white px-2 py-0.5 text-xs font-semibold text-sky-700">방문 {visit}</span>}
+                        {vi && <span className="rounded-full border border-sky-700 bg-white px-2 py-0.5 text-xs font-semibold text-sky-700">방문 {vi.v}{vi.t != null ? ` ${timeLabel(vi.t)}` : ""}</span>}
                       </div>
                     )}
                     {(c.note1 || c.note2 || c.memo) && (
