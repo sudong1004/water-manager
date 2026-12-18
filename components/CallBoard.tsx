@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { CallLog, Customer } from "../lib/types";
 import { callKind, callTries, needsCall, type CallKind, type PlanItem } from "../lib/calls";
-import { addDays, dueLabel, dueTone, firstPhone, regionOf, todayStr } from "../lib/utils";
+import { addDays, dueLabel, dueTone, firstPhone, regionOf, timeLabel, todayStr, carriedFrom, carriedLabel, type VisitItem } from "../lib/utils";
 
 export type OnCall = (c: Customer, status: CallLog["status"], note: string, visit?: string) => Promise<void>;
 
@@ -23,8 +23,8 @@ function Pill({ kind, tries, visit }: { kind: CallKind; tries: number; visit?: s
 }
 
 /** 이번 달 교환 대상 목록: 전화 걸기 + 결과 기록. 전체 / 전화할 곳 / 연락됨 / 보류로 거른다 */
-export default function CallBoard({ items, month, open, onCall, onMap }: {
-  items: PlanItem[]; month: string; open: (id: string) => void; onCall: OnCall; onMap: (ids: string[]) => void;
+export default function CallBoard({ items, month, visitBy, open, onCall, onMap }: {
+  items: PlanItem[]; month: string; visitBy: Map<string, VisitItem>; open: (id: string) => void; onCall: OnCall; onMap: (ids: string[]) => void;
 }) {
   const [f, setF] = useState<Filter>("all");
   const [w, setW] = useState<"all" | "late" | "month">("all"); // 지연만 / 이번 달 예정만
@@ -60,10 +60,12 @@ export default function CallBoard({ items, month, open, onCall, onMap }: {
           <div className="flex items-center gap-2">
             <span className="min-w-0 truncate text-base font-bold tracking-tight">{c.name}</span>
             <Pill kind={k} tries={callTries(c, month)} visit={c.callLog?.month === month ? c.callLog.visit : undefined} />
+            {visitBy.has(c.id) && <span className="shrink-0 rounded-full bg-violet-600 px-2 py-0.5 text-[11px] font-bold text-white">예약 {md(visitBy.get(c.id)!.v)}{visitBy.get(c.id)!.t != null ? ` ${timeLabel(visitBy.get(c.id)!.t)}` : ""}</span>}
           </div>
           <div className="mt-0.5 truncate text-[12.5px] tabular-nums text-slate-500">
             {x.names.join(", ")} · {regionOf(c).dong} · <b className="font-semibold text-slate-900">{md(d.date)}</b>
             <span className={`ml-1.5 rounded px-1.5 py-0.5 text-[11px] font-bold ${dueTone(d.left)}`}>{dueLabel(d.left)}</span>
+            {carriedFrom(d) && <span className="ml-1 rounded border border-red-300 bg-white px-1.5 py-0.5 text-[11px] font-bold text-red-700">{carriedLabel(carriedFrom(d)!)}</span>}
             {c.callLog?.month === month && c.callLog.note ? <span className="ml-1 text-slate-600">· {c.callLog.note}</span> : null}
           </div>
         </button>

@@ -4,7 +4,7 @@ import type { Customer, ServiceRecord } from "../lib/types";
 import { api } from "../lib/api";
 import AddrLines from "./AddrLines";
 import AddrToggle from "./AddrToggle";
-import { dueBucket, dueLabel, dueTone, fullAddr, firstPhone, hasCoord, mapAddress, mdw, nextDue, pendingVisit, regionOf, roadFull, won } from "../lib/utils";
+import { byVisit, carriedFrom, carriedLabel, dueBucket, dueLabel, dueTone, fullAddr, firstPhone, hasCoord, inMonthPlan, mapAddress, mdw, nextDue, regionOf, roadFull, timeLabel, visitItems, won } from "../lib/utils";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare global { interface Window { kakao?: any } }
@@ -65,7 +65,7 @@ function geocode(kakao: any, c: Customer): Promise<Geo | null> {
     .then((r) => r ?? addrSearch(c.addr1.trim()));
 }
 
-type Seg = "all" | "visit" | "overdue" | "soon" | "debt";
+type Seg = "all" | "visit" | "soon" | "debt"; // soon = 이번 달 (지연 포함)
 
 function pinColor(c: Customer, debt: boolean, visit = false) {
   const d = nextDue(c);
@@ -149,13 +149,8 @@ export default function MapView({
   }, [kakao, todo, reload, notify]);
 
   // 방문 예정이 남아 있는 고객 -> 예정일
-  const visits = useMemo(() => {
-    const by = new Map<string, ServiceRecord[]>();
-    records.forEach((r) => by.set(r.customerId, [...(by.get(r.customerId) ?? []), r]));
-    const m = new Map<string, string>();
-    by.forEach((rs, id) => { const v = pendingVisit(rs); if (v) m.set(id, v); });
-    return m;
-  }, [records]);
+  const visitInfo = useMemo(() => new Map(visitItems(customers, records).map((x) => [x.c.id, x])), [customers, records]); // 날짜 → 시간순
+  const visits = useMemo(() => new Map([...visitInfo].map(([id, x]) => [id, x.v])), [visitInfo]);
 
   // 필터
   const sigunguList = useMemo(() => Array.from(new Set(customers.map((c) => regionOf(c).sigungu))).sort((a, b) => a.localeCompare(b, "ko")), [customers]);
@@ -164,15 +159,14 @@ export default function MapView({
   const inSeg = (c: Customer, k: Seg) => {
     const d = nextDue(c);
     if (k === "visit") return visits.has(c.id);
-    if (k === "overdue") return !!d && d.left < 0;
-    if (k === "soon") return !!d && dueBucket(d.left) === "month";
+    if (k === "soon") return !!d && inMonthPlan(d.left); // 지연도 이번 달에 가야 하므로 한 묶음
     if (k === "debt") return (balances.get(c.id) ?? 0) > 0;
     return true;
   };
   // 지역·"연락된 곳만" 조건은 모든 버튼에 공통, 버튼 숫자는 그 조건 안에서 센다
   const base = useMemo(() => customers.filter((c) => hasCoord(c) && (!onlySet || onlySet.has(c.id)) && (!sigungu || regionOf(c).sigungu === sigungu)), [customers, onlySet, sigungu]);
-  const segCount = useMemo(() => Object.fromEntries((["all", "visit", "overdue", "soon", "debt"] as Seg[]).map((k) => [k, base.filter((c) => inSeg(c, k)).length])) as Record<Seg, number>, [base, visits, balances]); // eslint-disable-line react-hooks/exhaustive-deps
-  const shown = useMemo(() => base.filter((c) => inSeg(c, seg)), [base, seg, visits, balances]); // eslint-disable-line react-hooks/exhaustive-deps
+  const segCount = useMemo(() => Object.fromEntries((["all", "visit", "soon", "debt"] as Seg[]).map((k) => [k, base.filter((c) => inSeg(c, k)).length])) as Record<Seg, number>, [base, visits, balances]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = useMemo(() => { const l = base.filter((c) => inSeg(c, seg)); return seg === "visit" ? l.sort((a, b) => byVisit(visitInfo.get(a.id)!, visitInfo.get(b.id)!)) : l; }, [base, seg, visits, balances, visitInfo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 같은 좌표(같은 아파트·건물)에 있는 고객은 한 핀으로 묶는다 — 겹쳐서 안 보이는 일을 막기 위해
   const groups = useMemo(() => {
@@ -194,9 +188,9 @@ export default function MapView({
       const first = list[0];
       const pos = new kakao.maps.LatLng(first.lat!, first.lng!);
       const debt = list.some((c) => (balances.get(c.id) ?? 0) > 0);
-      const vs = list.map((c) => visits.get(c.id)).filter(Boolean).sort() as string[];
+      const vs = list.map((c) => visitInfo.get(c.id)).filter(Boolean).sort((a, b) => byVisit(a!, b!)) as { v: string; t: number | null }[];
       const bg = list.map((c) => pinColor(c, false, visits.has(c.id)).bg).sort((x, y) => rank(x) - rank(y))[0];
-      const label = (vs.length ? `<b class="text-violet-700">${mdw(vs[0])}</b> ` : "") + (list.length > 1 ? `${first.name} 외 ${list.length - 1}` : first.name).replace(/[<>&]/g, "");
+      const label = (vs.length ? `<b class="text-violet-700">${mdw(vs[0].v)}${vs[0].t != null ? " " + timeLabel(vs[0].t) : ""}</b> ` : "") + (list.length > 1 ? `${first.name} 외 ${list.length - 1}` : first.name).replace(/[<>&]/g, "");
       const el = document.createElement("button");
       el.type = "button";
       el.setAttribute("data-pin", gk);
@@ -212,7 +206,7 @@ export default function MapView({
       bounds.extend(pos);
     });
     if (shown.length && key !== lastKey.current) { mapRef.current.setBounds(bounds); lastKey.current = key; }
-  }, [kakao, shown, groups, seg, sigungu, balances, visits]);
+  }, [kakao, shown, groups, seg, sigungu, balances, visits, visitInfo]);
 
   // 지도 영역이 탭 전환 등으로 크기가 바뀔 때 보정
   useEffect(() => { if (kakao && mapRef.current) setTimeout(() => mapRef.current.relayout(), 100); }, [kakao]);
@@ -255,8 +249,9 @@ export default function MapView({
           {solo && <button onClick={() => setSel(null)} className="rounded px-2 py-1 text-slate-400" aria-label="닫기">✕</button>}
         </div>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          {visits.has(c.id) && <span className="rounded-full bg-violet-600 px-2.5 py-1 text-xs font-bold text-white">방문 예정 {mdw(visits.get(c.id)!)}</span>}
+          {visits.has(c.id) && <span className="rounded-full bg-violet-600 px-2.5 py-1 text-xs font-bold text-white">방문 예정 {mdw(visits.get(c.id)!)}{visitInfo.get(c.id)?.t != null ? ` ${timeLabel(visitInfo.get(c.id)!.t)}` : ""}</span>}
           {due && <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${dueTone(due.left)}`}>{due.filter.name} {dueLabel(due.left)}</span>}
+          {carriedFrom(due) && <span className="rounded-full border border-red-300 bg-white px-2.5 py-1 text-xs font-bold text-red-700">{carriedLabel(carriedFrom(due)!)}</span>}
           {bal > 0 && <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-bold text-red-700">미수 {won(bal)}</span>}
         </div>
         <div className="mt-3 grid grid-cols-4 gap-2">
@@ -303,7 +298,7 @@ export default function MapView({
       )}
       <div className="flex items-center gap-2 pb-2">
         <div className="-ml-1 flex min-w-0 flex-1 gap-2 overflow-x-auto py-0.5 pl-1">
-          {chip("all", `전체 ${segCount.all}`)}{chip("visit", `🟣 방문 예정 ${segCount.visit}`)}{chip("overdue", `🔴 교환 지연 ${segCount.overdue}`)}{chip("soon", `🟠 이번 달 ${segCount.soon}`)}{chip("debt", `₩ 미수금 ${segCount.debt}`)}
+          {chip("all", `전체 ${segCount.all}`)}{chip("visit", `🟣 방문 예정 ${segCount.visit}`)}{chip("soon", `🟠 이번 달(지연 포함) ${segCount.soon}`)}{chip("debt", `₩ 미수금 ${segCount.debt}`)}
         </div>
         <button onClick={() => setFsheet(true)} className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold ${sigungu ? "bg-sky-100 text-sky-800 ring-1 ring-sky-300" : "bg-white text-slate-600 ring-1 ring-slate-300"}`}>필터{sigungu ? " 1" : ""}</button>
       </div>
