@@ -155,8 +155,8 @@ export const pendingVisit = (records: ServiceRecord[]): string | null => pending
  *  오전/오후 표시가 없고 1~6시면 오후로 본다. "6시간" 같은 말은 시간으로 보지 않는다. */
 export function memoTime(text: string | undefined): number | null {
   const t = text ?? "";
-  const clock = t.match(/(?<![\d:])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])/);
-  if (clock) return Number(clock[1]) * 60 + Number(clock[2]);
+  const clock = t.match(/(^|[^\d:])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])/); // lookbehind는 iOS 16.3 이하에서 앱이 안 열려 쓰지 않는다
+  if (clock) return Number(clock[2]) * 60 + Number(clock[3]);
   const m = t.match(/(오전|오후|아침|점심|낮|저녁|밤|새벽)?\s*(\d{1,2})\s*시(?!간)\s*(?:(\d{1,2})\s*분|(반))?/);
   if (!m) return null;
   let h = Number(m[2]);
