@@ -140,7 +140,7 @@ export default function DashboardView({
     <div className="space-y-5 px-4 pt-3">
       {visits.length > 0 && (
         <Card title={`방문 예정 ${visits.length}${visits.some((x) => daysLeft(x.v) < 0) ? ` · 지남 ${visits.filter((x) => daysLeft(x.v) < 0).length}` : ""}`}
-          action={<button onClick={() => setFoldVisits((v) => !v)} className="text-xs font-semibold text-sky-700">{foldVisits ? "펼치기 ›" : "접기 ‹"}</button>}>
+          action={<button onClick={() => setFoldVisits((v) => !v)} className="-my-1 flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-bold text-sky-700 active:bg-sky-50">{foldVisits ? "펼치기" : "접기"}<span className="text-base leading-none">{foldVisits ? "▼" : "▲"}</span></button>}>
           <ul>{(foldVisits ? [] : visits).map(({ c, v, r, t }) => {
             const left = daysLeft(v);
             const memo = r.content.replace(/^전화 연락됨\s*·?\s*/, "").trim();
