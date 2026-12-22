@@ -25,10 +25,10 @@ function Pill({ kind, tries, visit }: { kind: CallKind; tries: number; visit?: s
 
 /** 이번 달 교환 대상 목록: 전화 걸기 + 결과 기록. 전체 / 전화할 곳 / 연락됨 / 보류로 거른다 */
 export default function CallBoard({ items, month, done, visitBy, open, onCall, onMap }: {
-  items: PlanItem[]; month: string; done: number; visitBy: Map<string, VisitItem>; open: (id: string) => void; onCall: OnCall; onMap: (ids: string[]) => void;
+  items: PlanItem[]; month: string; done: { c: Customer; date: string; filters: string[] }[]; visitBy: Map<string, VisitItem>; open: (id: string) => void; onCall: OnCall; onMap: (ids: string[]) => void;
 }) {
   const [f, setF] = useState<Filter>("all");
-  const [w, setW] = useState("all"); // "all" 또는 "YYYY-MM": 그 달 예정인 곳만
+  const [w, setW] = useState("all"); // "all" · "YYYY-MM"(그 달 예정인 곳만) · "done"(이번 달 완료 목록)
   const [by, setBy] = useState<"region" | "late">("region");
   const [shut, setShut] = useState<Record<string, boolean>>({});
   const [sheet, setSheet] = useState<Customer | null>(null);
@@ -90,56 +90,74 @@ export default function CallBoard({ items, month, done, visitBy, open, onCall, o
     <section id="month-plan" className="scroll-mt-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="min-w-0 text-[15px] font-extrabold tracking-tight text-slate-900">교환 대상 <span className="text-[12px] font-semibold text-slate-500">{Number(month.slice(5))}월까지</span></h2>
-        <div className="flex shrink-0 overflow-hidden rounded-md text-xs font-medium ring-1 ring-slate-200">
-          {([["region", "지역별"], ["late", "늦은 순"]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setBy(k)} className={`px-2.5 py-1.5 ${by === k ? "bg-sky-700 font-bold text-white" : "bg-white text-slate-500"}`}>{l}</button>
-          ))}
-        </div>
+        {w !== "done" && (
+          <div className="flex shrink-0 overflow-hidden rounded-md text-xs font-medium ring-1 ring-slate-200">
+            {([["region", "지역별"], ["late", "늦은 순"]] as const).map(([k, l]) => (
+              <button key={k} onClick={() => setBy(k)} className={`px-2.5 py-1.5 ${by === k ? "bg-sky-700 font-bold text-white" : "bg-white text-slate-500"}`}>{l}</button>
+            ))}
+          </div>
+        )}
       </div>
       <div className="mt-2 flex overflow-x-auto border-y border-b-slate-200 border-t-[1.5px] border-t-slate-900">
         {strip("all", `${Number(month.slice(5))}월 전체`, items.length, "text-slate-900")}
         {monthCounts.map(([m, n]) => strip(m, `${Number(m.slice(5))}월`, n, m < month ? "text-red-600" : "text-slate-900"))}
-        {/* 완료는 이번 달에 교환한 고객 수. 아래 목록에는 없는 고객이라 누르는 칸이 아니다 */}
-        <div className={cell}><span className="text-[12px] text-slate-500">완료</span>{num(done, "text-emerald-700")}</div>
+        {strip("done", "완료", done.length, "text-emerald-700")}
       </div>
-      <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1">
-        {chips.map(([k, l]) => (
-          <Chip key={k} on={f === k} onClick={() => setF(k)}>{l} {count(k)}</Chip>
-        ))}
-      </div>
-      {by === "region" && shown.length > 0 && order.length > 1 && (
-        <div className="mt-2 flex justify-end gap-3 text-xs font-semibold text-sky-700">
-          <button onClick={() => setShut({})}>모두 펼치기</button>
-          <button onClick={() => setShut(Object.fromEntries(order.map((g) => [g, true])))}>모두 접기</button>
-        </div>
-      )}
-      {f === "ok" && shown.length > 0 && (
-        <button onClick={() => onMap(shown.map((x) => x.c.id))} className={btn("outline", "mt-2 w-full")}>연락된 {shown.length}곳 지도로 보기</button>
-      )}
-      {shown.length === 0 ? (
-        <p className="py-6 text-center text-sm text-slate-400">{f === "todo" ? "전화할 곳이 없습니다. 👍" : "해당하는 고객이 없습니다."}</p>
+      {w === "done" ? (
+        done.length === 0 ? <p className="py-6 text-center text-sm text-slate-400">이번 달에 교환 완료한 고객이 아직 없습니다.</p> : (
+          <ul className="mt-1">{done.map(({ c, date, filters }) => (
+            <li key={c.id}>
+              <button onClick={() => open(c.id)} className="block w-full border-b border-l-4 border-b-slate-200 border-l-emerald-600 py-3 pl-3 text-left active:bg-slate-50">
+                <div className="truncate text-base font-bold tracking-tight">{c.name}</div>
+                <div className="mt-0.5 truncate text-[12.5px] tabular-nums text-slate-500">
+                  {filters.length > 0 && `${filters.join(", ")} · `}{regionOf(c).dong} · <b className="font-semibold text-slate-900">{md(date)}</b> 교환
+                </div>
+              </button>
+            </li>
+          ))}</ul>
+        )
       ) : (
-        <div className="mt-1">
-          {order.map((g) => {
-            const rows = groups.get(g)!;
-            const isShut = !!shut[g];
-            return (
-              <div key={g}>
-                {by === "region" && (
-                  <button onClick={() => setShut({ ...shut, [g]: !isShut })} className="mt-3 flex w-full items-center justify-between gap-2 border-l-4 border-sky-700 bg-sky-100 px-3 py-2.5 text-left active:opacity-70">
-                    <span className="text-[15px] font-extrabold text-sky-900">{g}</span>
-                    <span className="flex items-center gap-2 text-xs text-slate-500">
-                      {rows.some((x) => needsCall(kind(x))) && <span className="rounded-full bg-white px-2 py-0.5 font-bold text-sky-800">전화할 곳 {rows.filter((x) => needsCall(kind(x))).length}</span>}
-                      {rows.length}곳
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={isShut ? "-rotate-90" : ""} aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-                    </span>
-                  </button>
-                )}
-                {!isShut && <ul>{rows.map((x) => <Row key={x.c.id} x={x} />)}</ul>}
-              </div>
-            );
-          })}
+        <>
+        <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1">
+          {chips.map(([k, l]) => (
+            <Chip key={k} on={f === k} onClick={() => setF(k)}>{l} {count(k)}</Chip>
+          ))}
         </div>
+        {by === "region" && shown.length > 0 && order.length > 1 && (
+          <div className="mt-2 flex justify-end gap-3 text-xs font-semibold text-sky-700">
+            <button onClick={() => setShut({})}>모두 펼치기</button>
+            <button onClick={() => setShut(Object.fromEntries(order.map((g) => [g, true])))}>모두 접기</button>
+          </div>
+        )}
+        {f === "ok" && shown.length > 0 && (
+          <button onClick={() => onMap(shown.map((x) => x.c.id))} className={btn("outline", "mt-2 w-full")}>연락된 {shown.length}곳 지도로 보기</button>
+        )}
+        {shown.length === 0 ? (
+          <p className="py-6 text-center text-sm text-slate-400">{f === "todo" ? "전화할 곳이 없습니다. 👍" : "해당하는 고객이 없습니다."}</p>
+        ) : (
+          <div className="mt-1">
+            {order.map((g) => {
+              const rows = groups.get(g)!;
+              const isShut = !!shut[g];
+              return (
+                <div key={g}>
+                  {by === "region" && (
+                    <button onClick={() => setShut({ ...shut, [g]: !isShut })} className="mt-3 flex w-full items-center justify-between gap-2 border-l-4 border-sky-700 bg-sky-100 px-3 py-2.5 text-left active:opacity-70">
+                      <span className="text-[15px] font-extrabold text-sky-900">{g}</span>
+                      <span className="flex items-center gap-2 text-xs text-slate-500">
+                        {rows.some((x) => needsCall(kind(x))) && <span className="rounded-full bg-white px-2 py-0.5 font-bold text-sky-800">전화할 곳 {rows.filter((x) => needsCall(kind(x))).length}</span>}
+                        {rows.length}곳
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={isShut ? "-rotate-90" : ""} aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                      </span>
+                    </button>
+                  )}
+                  {!isShut && <ul>{rows.map((x) => <Row key={x.c.id} x={x} />)}</ul>}
+                </div>
+              );
+            })}
+          </div>
+        )}
+        </>
       )}
       {sheet && <ResultSheet c={sheet} month={month} onClose={() => setSheet(null)} onSave={onCall} />}
     </section>

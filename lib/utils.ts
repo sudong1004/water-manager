@@ -137,11 +137,21 @@ export function regionOf(c: Pick<Customer, "addr1">): Region {
 export const monthOf = (d: string) => d.slice(0, 7);
 export const thisMonth = () => todayStr().slice(0, 7);
 
-/** 이번 달(YYYY-MM)에 교환을 마친 고객 수: 그 달 날짜의 필터교체 이력이 있는 고객(중복 없이). customerIds를 주면 그 고객만 센다(휴지통 고객 제외) */
+/** 그 달에 필터를 교환한 고객 목록. 같은 고객은 한 줄(가장 최근 날짜, 그 달에 바꾼 필터는 모두). 최근 날짜가 위 */
+export function replacedList(records: ServiceRecord[], month: string, customerIds?: Set<string>): { customerId: string; date: string; filters: string[] }[] {
+  const by = new Map<string, { customerId: string; date: string; filters: string[] }>();
+  for (const r of records) {
+    if (r.type !== "필터교체" || r.date.slice(0, 7) !== month || (customerIds && !customerIds.has(r.customerId))) continue;
+    const x = by.get(r.customerId) ?? { customerId: r.customerId, date: r.date, filters: [] };
+    if (r.date > x.date) x.date = r.date;
+    for (const f of r.filters ?? []) if (!x.filters.includes(f.name)) x.filters.push(f.name);
+    by.set(r.customerId, x);
+  }
+  return [...by.values()].sort((a, b) => b.date.localeCompare(a.date));
+}
+/** 그 달에 필터를 교환한 고객 수 */
 export function replacedCount(records: ServiceRecord[], month: string, customerIds?: Set<string>): number {
-  const ids = new Set<string>();
-  for (const r of records) if (r.type === "필터교체" && r.date.slice(0, 7) === month && (!customerIds || customerIds.has(r.customerId))) ids.add(r.customerId);
-  return ids.size;
+  return replacedList(records, month, customerIds).length;
 }
 export const sumBy = (list: Payment[], kind: Payment["kind"]) => list.filter((p) => p.kind === kind).reduce((s, p) => s + p.amount, 0);
 /** 미수금 = 청구 합계 − 수납 합계 (0 미만이면 0) */

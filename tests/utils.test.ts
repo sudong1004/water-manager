@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { dueDate, nextDue, pendingVisit, pendingVisitRecord, replacedCount } from "../lib/utils";
+import { dueDate, nextDue, pendingVisit, pendingVisitRecord, replacedCount, replacedList } from "../lib/utils";
 import type { Customer, ServiceRecord } from "../lib/types";
 
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 9, 23, 12)); }); // 2026-10-23
@@ -73,4 +73,18 @@ describe("replacedCount (이번 달 교환 완료 고객 수)", () => {
     expect(replacedCount(rs, "2026-10", new Set(["2"]))).toBe(1);
   });
   it("이력이 없으면 0", () => expect(replacedCount([], "2026-10")).toBe(0));
+});
+
+describe("replacedList (이번 달 교환 완료 목록)", () => {
+  it("고객마다 한 줄로 최근 날짜와 바꾼 필터를 모으고, 최근 날짜가 위", () => {
+    const rs = [
+      rec({ customerId: "1", type: "필터교체", date: "2026-10-03", filters: [{ name: "세디", prev: "" }] }),
+      rec({ customerId: "2", type: "필터교체", date: "2026-10-11" }),
+      rec({ customerId: "1", type: "필터교체", date: "2026-10-20", filters: [{ name: "카본", prev: "" }] }),
+    ];
+    expect(replacedList(rs, "2026-10")).toEqual([
+      { customerId: "1", date: "2026-10-20", filters: ["세디", "카본"] },
+      { customerId: "2", date: "2026-10-11", filters: [] },
+    ]);
+  });
 });

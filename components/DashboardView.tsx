@@ -6,7 +6,7 @@ import type { PlanItem } from "../lib/calls";
 import { useMemo, useState } from "react";
 import type { Customer, Payment, ServiceRecord } from "../lib/types";
 import { buildWorkItems, groupWork } from "../lib/worklog";
-import { addDays, todayStr, balanceOf, daysLeft, dueDate, dueLabel, dueTone, mdw, monthOf, nextDue, regionOf, replacedCount, thisMonth, timeLabel, visitItems, won } from "../lib/utils";
+import { addDays, todayStr, balanceOf, daysLeft, dueDate, dueLabel, dueTone, mdw, monthOf, nextDue, regionOf, replacedList, thisMonth, timeLabel, visitItems, won } from "../lib/utils";
 
 
 const TYPE_ORDER = ["수납", "청구", "필터교체", "방문", "AS", "상담", "민원", "특이사항"];
@@ -175,7 +175,7 @@ export default function DashboardView({
         </button>
       </div>
 
-      <CallBoard items={curItems} month={month} done={replacedCount(records, month, new Set(customers.map((c) => c.id)))} visitBy={visitBy} open={open} onCall={onCall} onMap={onMap} />
+      <CallBoard items={curItems} month={month} done={replacedList(records, month, new Set(customers.map((c) => c.id))).map((x) => ({ ...x, c: byCust(x.customerId)! }))} visitBy={visitBy} open={open} onCall={onCall} onMap={onMap} />
     </div>
   );
 }
