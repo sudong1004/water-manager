@@ -77,20 +77,19 @@ export default function CallBoard({ items, month, done, visitBy, open, onCall, o
     );
   };
 
-  const strip = (k: string, label: string, n: number, tone: string, labelTone = "text-slate-500") => (
-    <button onClick={() => setW(k === "all" ? "all" : w === k ? "all" : k)}
-      className={`shrink-0 border-l border-slate-200 px-3 py-2.5 text-left first:border-l-0 first:pl-0 ${w === k ? "bg-sky-50/70" : ""}`}>
-      <div className={`text-[11.5px] ${labelTone}`}>{label}</div>
-      <div className={`text-[28px] font-extrabold leading-tight tracking-tight tabular-nums ${tone}`}>{n}<small className="ml-0.5 text-xs font-semibold text-slate-500">명</small></div>
+  // 달 칸: 이름과 숫자를 한 줄에 둬서 낮게. 칸이 많으면 가로로 스크롤
+  const cell = "flex min-h-11 flex-auto items-baseline justify-center gap-1 whitespace-nowrap border-l border-slate-200 px-2.5 py-2.5 first:border-l-0";
+  const num = (n: number, tone: string) => <b className={`text-[18px] font-extrabold leading-none tracking-tight tabular-nums ${tone}`}>{n}</b>;
+  const strip = (k: string, label: string, n: number, tone: string) => (
+    <button key={k} onClick={() => setW(k === "all" ? "all" : w === k ? "all" : k)} aria-pressed={w === k}
+      className={`${cell} ${w === k ? "bg-sky-50" : ""}`}>
+      <span className="text-[12px] text-slate-500">{label}</span>{num(n, tone)}
     </button>
   );
   return (
     <section id="month-plan" className="scroll-mt-4">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">교환 대상 <span className="text-[12px] font-semibold text-slate-500">{Number(month.slice(5))}월까지</span></h2>
-          <span className="whitespace-nowrap text-[12px] font-bold text-emerald-700">완료 {done}명</span>
-        </div>
+        <h2 className="min-w-0 text-[15px] font-extrabold tracking-tight text-slate-900">교환 대상 <span className="text-[12px] font-semibold text-slate-500">{Number(month.slice(5))}월까지</span></h2>
         <div className="flex shrink-0 overflow-hidden rounded-md text-xs font-medium ring-1 ring-slate-200">
           {([["region", "지역별"], ["late", "늦은 순"]] as const).map(([k, l]) => (
             <button key={k} onClick={() => setBy(k)} className={`px-2.5 py-1.5 ${by === k ? "bg-sky-700 font-bold text-white" : "bg-white text-slate-500"}`}>{l}</button>
@@ -100,6 +99,8 @@ export default function CallBoard({ items, month, done, visitBy, open, onCall, o
       <div className="mt-2 flex overflow-x-auto border-y border-b-slate-200 border-t-[1.5px] border-t-slate-900">
         {strip("all", `${Number(month.slice(5))}월 전체`, items.length, "text-slate-900")}
         {monthCounts.map(([m, n]) => strip(m, `${Number(m.slice(5))}월`, n, m < month ? "text-red-600" : "text-slate-900"))}
+        {/* 완료는 이번 달에 교환한 고객 수. 아래 목록에는 없는 고객이라 누르는 칸이 아니다 */}
+        <div className={cell}><span className="text-[12px] text-slate-500">완료</span>{num(done, "text-emerald-700")}</div>
       </div>
       <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1">
         {chips.map(([k, l]) => (
