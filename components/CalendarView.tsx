@@ -3,7 +3,7 @@ import { Chevron, Chip } from "./ui";
 import { useMemo, useState } from "react";
 import type { Customer, Payment, ServiceRecord } from "../lib/types";
 import { RECORD_TYPES } from "../lib/types";
-import { dueDate, pendingVisit, todayStr, addDays, won } from "../lib/utils";
+import { dueDate, pendingVisit, replacedCount, todayStr, addDays, won } from "../lib/utils";
 import { buildWorkItems, groupWork, monthEnd, monthStart, type Group, type WorkItem } from "../lib/worklog";
 import { api } from "../lib/api";
 
@@ -167,6 +167,7 @@ export default function CalendarView({
           <button onClick={() => shift(-1)} className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-600 active:bg-slate-100" aria-label="이전 달"><Chevron dir="left" /></button>
           <div className="flex items-center gap-2">
             <h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">{y}년 {mo}월</h2>
+            <span className="whitespace-nowrap text-[12px] font-bold text-emerald-700">완료 {replacedCount(records, month, new Set(customers.map((c) => c.id)))}명</span>
             <button onClick={() => { setMonth(today.slice(0, 7)); setSel(today); }} className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">오늘</button>
           </div>
           <button onClick={() => shift(1)} className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-600 active:bg-slate-100" aria-label="다음 달"><Chevron dir="right" /></button>
@@ -187,7 +188,7 @@ export default function CalendarView({
               <button key={d} data-day={d} onClick={() => setSel(d)}
                 className={`flex h-14 flex-col items-center rounded-lg pt-1.5 text-sm ${isSel ? "bg-sky-700 text-white" : d === today ? "bg-sky-50 font-bold text-sky-800 ring-1 ring-sky-300" : "text-slate-700 active:bg-slate-100"}`}>
                 <span>{Number(d.slice(8))}</span>
-                <span className="mt-0.5 flex items-center gap-0.5 text-[10px] font-bold leading-none">
+                <span className="mt-0.5 flex items-center gap-0.5 text-[11px] font-bold leading-none">
                   {done > 0 && <span className={`rounded-full px-1 py-0.5 ${isSel ? "bg-white text-sky-700" : "bg-sky-100 text-sky-700"}`}>{done}</span>}
                   {hasDue && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? "bg-white/90" : isLate ? "bg-red-500" : "bg-amber-500"}`} />}
                   {hasVisit && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? "bg-white/90" : "bg-blue-600"}`} />}

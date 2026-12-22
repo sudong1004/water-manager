@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import type { Customer, ImportLog } from "../lib/types";
 import { api } from "../lib/api";
+import { btn } from "./ui";
 
 type Item = { status: "new" | "update" | "same"; id: string; name: string; changes: string[]; customer: Customer };
 type Preview = { fileName: string; items: Item[]; errors: { row: number; message: string }[]; summary: { new: number; update: number; same: number; errors: number } };
@@ -75,8 +76,8 @@ export default function ImportView({ reload, notify }: { reload: () => Promise<v
             ))}
           </ul>
           <div className="mt-3 flex gap-2">
-            <button onClick={() => setPv(null)} className="flex-1 rounded-[10px] border border-slate-200 py-3 font-medium text-slate-600">취소</button>
-            <button onClick={apply} disabled={busy || todo === 0} className="flex-[2] rounded-[10px] bg-sky-700 py-3 font-bold text-white disabled:opacity-50">
+            <button onClick={() => setPv(null)} className={btn("secondary", "flex-1")}>취소</button>
+            <button onClick={apply} disabled={busy || todo === 0} className={btn("primary", "flex-[2]")}>
               {todo === 0 ? "반영할 변경 없음" : `신규 ${pv.summary.new} · 변경 ${pv.summary.update}건 반영`}
             </button>
           </div>

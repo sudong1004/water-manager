@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Payment } from "../lib/types";
 import { balanceOf, sumBy, todayStr, won } from "../lib/utils";
 import { api } from "../lib/api";
+import { btn } from "./ui";
 
 const METHODS = ["CMS", "카드", "현금", "계좌이체", "기타"];
 const inp = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200";
@@ -67,8 +68,8 @@ export default function PaymentsTab({
                 <input className={inp} value={form.memo} onChange={(e) => setForm({ ...form, memo: e.target.value })} placeholder="예) 10월분" /></label>
             </div>
             <div className="flex gap-2">
-              <button type="button" onClick={() => setForm(null)} className="flex-1 rounded-[10px] border border-slate-200 py-2.5 font-medium text-slate-600">취소</button>
-              <button disabled={saving} className="flex-[2] rounded-[10px] bg-sky-700 py-2.5 font-bold text-white disabled:opacity-60">{form.id ? "수정 저장" : "기록하기"}</button>
+              <button type="button" onClick={() => setForm(null)} className={btn("secondary", "flex-1")}>취소</button>
+              <button disabled={saving} className={btn("primary", "flex-[2]")}>{form.id ? "수정 저장" : "기록하기"}</button>
             </div>
           </form>
         )}
@@ -79,7 +80,7 @@ export default function PaymentsTab({
             <li key={p.id} className="flex items-center gap-3 border-b border-slate-200 py-3">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-x-2">
-                  <span className={`whitespace-nowrap text-[17px] font-extrabold tabular-nums ${p.kind === "수납" ? "text-emerald-600" : "text-amber-700"}`}>{p.kind === "수납" ? "+" : ""}{won(p.amount)}</span>
+                  <span className={`whitespace-nowrap text-base font-extrabold tabular-nums ${p.kind === "수납" ? "text-emerald-600" : "text-amber-700"}`}>{p.kind === "수납" ? "+" : ""}{won(p.amount)}</span>
                   <span className="whitespace-nowrap text-[13px] text-slate-500">{p.kind} · {p.method}</span>
                 </div>
                 <div className="truncate text-[13px] text-slate-400">{p.date}{p.memo && ` · ${p.memo}`}</div>
@@ -92,7 +93,7 @@ export default function PaymentsTab({
       </div>
       {!form && (
         <div className="border-t border-slate-200 bg-white px-4 pt-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.5rem))]">
-          <button onClick={() => setForm(blank())} className="w-full rounded-[10px] bg-sky-700 py-3.5 font-bold text-white active:bg-sky-800">+ 수납 / 청구 기록</button>
+          <button onClick={() => setForm(blank())} className={btn("primary", "w-full")}>+ 수납 / 청구 기록</button>
         </div>
       )}
     </div>

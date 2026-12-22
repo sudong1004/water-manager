@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import type { Customer, ServiceRecord } from "../lib/types";
 import { findIssues, ISSUE_LABEL, type IssueKind } from "../lib/check";
 import BackupPanel from "./BackupPanel";
+import { Chip } from "./ui";
 
 export default function CheckView({ customers, records, open, reload, notify }: { customers: Customer[]; records: ServiceRecord[]; open: (id: string) => void; reload: () => Promise<void>; notify: (m: string) => void }) {
   const issues = useMemo(() => findIssues(customers, records), [customers, records]);
@@ -19,9 +20,9 @@ export default function CheckView({ customers, records, open, reload, notify }: 
         <h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">데이터 점검</h2>
         <p className="mt-1 text-sm text-slate-500">확인이 필요한 의심 사례를 모았습니다. 이 화면은 보기만 하며 데이터를 바꾸지 않습니다. 고객을 눌러 직접 확인하고 고치세요.</p>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          <button onClick={() => setKind("all")} className={`rounded-full px-3 py-1.5 text-sm font-medium ${kind === "all" ? "bg-sky-700 text-white" : "bg-slate-100 text-slate-600"}`}>전체 {issues.length}</button>
+          <Chip on={kind === "all"} onClick={() => setKind("all")}>전체 {issues.length}</Chip>
           {kinds.map((k) => (
-            <button key={k} onClick={() => setKind(kind === k ? "all" : k)} className={`rounded-full px-3 py-1.5 text-sm font-medium ${kind === k ? "bg-sky-700 text-white" : "bg-slate-100 text-slate-600"}`}>{ISSUE_LABEL[k].icon} {ISSUE_LABEL[k].title} {count(k)}</button>
+            <Chip key={k} on={kind === k} onClick={() => setKind(kind === k ? "all" : k)}>{ISSUE_LABEL[k].icon} {ISSUE_LABEL[k].title} {count(k)}</Chip>
           ))}
         </div>
         {kind !== "all" && <p className="mt-3 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-500">{ISSUE_LABEL[kind].hint}</p>}

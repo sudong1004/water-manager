@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { dueDate, nextDue, pendingVisit, pendingVisitRecord } from "../lib/utils";
+import { dueDate, nextDue, pendingVisit, pendingVisitRecord, replacedCount } from "../lib/utils";
 import type { Customer, ServiceRecord } from "../lib/types";
 
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 9, 23, 12)); }); // 2026-10-23
@@ -55,4 +55,22 @@ it("달 단위 분류: 지난 날은 지연, 오늘은 이번 달, 멀면 다음
   expect(dueBucket(-1)).toBe("overdue");
   expect(dueBucket(0)).toBe("month");
   expect(dueBucket(40)).toBe("later");
+});
+
+describe("replacedCount (이번 달 교환 완료 고객 수)", () => {
+  it("이번 달 필터교체 이력이 있는 고객만, 같은 고객은 한 번만 센다", () => {
+    const rs = [
+      rec({ customerId: "1", type: "필터교체", date: "2026-10-03" }),
+      rec({ customerId: "1", type: "필터교체", date: "2026-10-20" }),
+      rec({ customerId: "2", type: "필터교체", date: "2026-10-11" }),
+      rec({ customerId: "3", type: "필터교체", date: "2026-09-30" }),
+      rec({ customerId: "4", type: "AS", date: "2026-10-05" }),
+    ];
+    expect(replacedCount(rs, "2026-10")).toBe(2);
+  });
+  it("customerIds를 주면 그 고객만 센다(휴지통 고객 제외)", () => {
+    const rs = [rec({ customerId: "1", type: "필터교체", date: "2026-10-03" }), rec({ customerId: "2", type: "필터교체", date: "2026-10-04" })];
+    expect(replacedCount(rs, "2026-10", new Set(["2"]))).toBe(1);
+  });
+  it("이력이 없으면 0", () => expect(replacedCount([], "2026-10")).toBe(0));
 });
