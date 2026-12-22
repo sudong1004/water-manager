@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import AddrLines from "./AddrLines";
 import AddrToggle from "./AddrToggle";
 import { addDays, byVisit, dueBucket, dueLabel, dueTone, fullAddr, firstPhone, hasCoord, mapAddress, mdw, nextDue, regionOf, roadFull, timeLabel, todayStr, visitItems, won } from "../lib/utils";
+import { btn, Chip } from "./ui";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare global { interface Window { kakao?: any } }
@@ -205,8 +206,8 @@ export default function MapView({
       el.className = "relative -translate-x-1/2 cursor-pointer";
       el.innerHTML =
         `<span class="flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white ${bg} px-1 text-[11px] font-bold text-white shadow-lg ring-1 ring-black/20">${list.length > 1 ? list.length : ""}</span>` +
-        (debt ? `<span class="absolute -right-2 -top-2 rounded-full bg-white px-1 text-[10px] font-bold text-red-600 shadow ring-1 ring-red-300">₩</span>` : "") +
-        `<span class="absolute left-1/2 top-7 -translate-x-1/2 whitespace-nowrap rounded bg-white/90 px-1 text-[10px] font-semibold text-slate-700 shadow">${label}</span>`;
+        (debt ? `<span class="absolute -right-2 -top-2 rounded-full bg-white px-1 text-[11px] font-bold text-red-600 shadow ring-1 ring-red-300">₩</span>` : "") +
+        `<span class="absolute left-1/2 top-7 -translate-x-1/2 whitespace-nowrap rounded bg-white/90 px-1 text-[11px] font-semibold text-slate-700 shadow">${label}</span>`;
       el.addEventListener("click", () => setSel(gk));
       const ov = new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 0.5 });
       ov.setMap(mapRef.current);
@@ -238,7 +239,7 @@ export default function MapView({
   }
 
   const chip = (k: Seg, label: string) => (
-    <button key={k} onClick={() => setSeg(k)} className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold ${seg === k ? "bg-sky-700 text-white" : "bg-white text-slate-600 ring-1 ring-slate-300"}`}>{label}</button>
+    <Chip key={k} on={seg === k} onClick={() => setSeg(k)}>{label}</Chip>
   );
   const pickedGroup = sel ? groups.find((g) => g.key === sel) : undefined;
   const missing = customers.filter((c) => c.addr1.trim() && !hasCoord(c));
@@ -321,7 +322,7 @@ export default function MapView({
                 <option value="">지역 전체</option>{sigunguList.map((r) => <option key={r}>{r}</option>)}
               </select></label>
             <div><span className="mb-1 block text-xs font-semibold text-slate-500">주소 표기</span><AddrToggle /></div>
-            <button onClick={() => setFsheet(false)} className="w-full rounded-[10px] bg-sky-700 py-3 font-bold text-white active:bg-sky-800">{shown.length}명 보기</button>
+            <button onClick={() => setFsheet(false)} className={btn("primary", "w-full")}>{shown.length}명 보기</button>
           </div>
         </div>
       )}

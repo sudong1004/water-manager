@@ -136,6 +136,13 @@ export function regionOf(c: Pick<Customer, "addr1">): Region {
 // ───────── 수납 ─────────
 export const monthOf = (d: string) => d.slice(0, 7);
 export const thisMonth = () => todayStr().slice(0, 7);
+
+/** 이번 달(YYYY-MM)에 교환을 마친 고객 수: 그 달 날짜의 필터교체 이력이 있는 고객(중복 없이). customerIds를 주면 그 고객만 센다(휴지통 고객 제외) */
+export function replacedCount(records: ServiceRecord[], month: string, customerIds?: Set<string>): number {
+  const ids = new Set<string>();
+  for (const r of records) if (r.type === "필터교체" && r.date.slice(0, 7) === month && (!customerIds || customerIds.has(r.customerId))) ids.add(r.customerId);
+  return ids.size;
+}
 export const sumBy = (list: Payment[], kind: Payment["kind"]) => list.filter((p) => p.kind === kind).reduce((s, p) => s + p.amount, 0);
 /** 미수금 = 청구 합계 − 수납 합계 (0 미만이면 0) */
 export const balanceOf = (list: Payment[]) => Math.max(0, sumBy(list, "청구") - sumBy(list, "수납"));

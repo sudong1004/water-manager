@@ -43,7 +43,7 @@ export default function MoreView({ go, trashCount }: { go: (t: Dest) => void; tr
                 <button onClick={() => go(r.k)} className="flex w-full items-center gap-3 py-3.5 text-left active:bg-slate-100/60">
                   <span className="grid w-7 shrink-0 place-items-center text-slate-900">{ICONS[r.icon]}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[15.5px] font-bold tracking-tight">{r.title}</span>
+                    <span className="block text-[15px] font-bold tracking-tight">{r.title}</span>
                     <span className="block truncate text-xs text-slate-500">{r.desc}</span>
                   </span>
                   {r.badge ? <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">{r.badge}</span> : null}

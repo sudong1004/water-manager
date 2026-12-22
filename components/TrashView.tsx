@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Customer } from "../lib/types";
+import { btn } from "./ui";
 
 const daysAgo = (iso?: string) => (iso ? Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000)) : 0);
 
@@ -26,9 +27,9 @@ export default function TrashView({ trash, onRestore, onPurge, notify }: {
               <div className="truncate text-base font-bold tracking-tight">{c.name} <span className="text-[13px] text-slate-400">No.{c.id}</span></div>
               <div className="text-[13px] text-slate-500">{daysAgo(c.deletedAt) === 0 ? "오늘" : `${daysAgo(c.deletedAt)}일 전`} 삭제{c.mobile1 ? ` · ${c.mobile1}` : ""}</div>
               <div className="mt-2 flex gap-3">
-                <button disabled={busy === c.id} onClick={() => run(c, onRestore)} className="flex-[2] rounded-[10px] bg-sky-700 py-2.5 text-sm font-bold text-white active:bg-sky-800 disabled:opacity-60">↩ 복구</button>
+                <button disabled={busy === c.id} onClick={() => run(c, onRestore)} className={btn("primary", "flex-[2]")}>↩ 복구</button>
                 <button disabled={busy === c.id} onClick={() => confirm(`"${c.name}" 고객을 영구 삭제할까요?\n수납·이력도 모두 사라지며 되돌릴 수 없습니다.`) && run(c, onPurge)}
-                  className="flex-1 rounded-xl border border-red-200 py-2.5 text-sm font-medium text-red-600 active:bg-red-50 disabled:opacity-60">영구 삭제</button>
+                  className={btn("dangerOutline", "flex-1")}>영구 삭제</button>
               </div>
             </li>
           ))}

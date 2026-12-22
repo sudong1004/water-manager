@@ -7,6 +7,7 @@ import AddrLines from "./AddrLines";
 import AddrToggle from "./AddrToggle";
 import PaymentsTab from "./PaymentsTab";
 import RecordsTab from "./RecordsTab";
+import { btn, Chip } from "./ui";
 
 const I = {
   phone: <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.5.56 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11 11 0 00.56 3.5 1 1 0 01-.25 1z" /></svg>,
@@ -89,7 +90,7 @@ export default function CustomerDetail({
       <div className="flex border-b border-slate-200 bg-white px-4">
         {([["info", "정보"], ["pay", "수납"], ["rec", `이력 ${records.length}`]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)}
-            className={`flex-1 border-b-2 py-3 text-sm ${tab === k ? "border-slate-900 font-extrabold text-slate-900" : "border-transparent font-semibold text-slate-500"}`}>{l}{k === "pay" && bal > 0 && <span className="ml-1 align-middle text-[8px] text-red-500" aria-label="미수금 있음">●</span>}</button>
+            className={`flex-1 border-b-2 py-3 text-sm ${tab === k ? "border-slate-900 font-extrabold text-slate-900" : "border-transparent font-semibold text-slate-500"}`}>{l}{k === "pay" && bal > 0 && <span className="ml-1 align-middle text-[11px] text-red-500" aria-label="미수금 있음">●</span>}</button>
         ))}
       </div>
       {tab === "pay" && <PaymentsTab customerId={c.id} monthlyFee={c.monthlyFee} payments={payments} onSaved={onPaymentSaved} onRemoved={onPaymentRemoved} notify={notify} />}
@@ -144,7 +145,7 @@ export default function CustomerDetail({
               <p className="text-[15px] font-extrabold tracking-tight text-slate-900">{rep.target.map((i) => c.filters[i]?.name).filter(Boolean).join(", ")} 교환</p>
               <div className="flex flex-wrap gap-1.5">
                 {[["오늘", todayStr()], ["어제", addDays(todayStr(), -1)], ...(visitDay && visitDay !== addDays(todayStr(), -1) ? [["방문일", visitDay]] : [])].map(([l, v]) => (
-                  <button key={l} type="button" onClick={() => setRep({ ...rep, date: v })} className={`rounded-full px-3 py-1.5 text-sm font-medium ${rep.date === v ? "bg-sky-700 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200"}`}>{l}</button>
+                  <Chip key={l} on={rep.date === v} onClick={() => setRep({ ...rep, date: v })}>{l}</Chip>
                 ))}
               </div>
               <label className="block"><span className="mb-1 block text-xs text-slate-500">교환일 <b className="text-sky-800">{rep.date} {wd(rep.date)}</b> 로 기록됩니다{visitDay && rep.date === visitDay ? " · 최근 방문일로 채움" : ""}</span>
@@ -152,8 +153,8 @@ export default function CustomerDetail({
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200" /></label>
               {repErr && <p className="rounded-lg bg-red-50 p-2.5 text-sm font-medium text-red-700">⚠ {repErr}</p>}
               <div className="flex gap-2">
-                <button onClick={() => { setRep(null); setRepErr(""); }} disabled={repBusy} className="flex-1 rounded-[10px] border border-slate-200 bg-white py-2.5 text-sm font-medium text-slate-600">취소</button>
-                <button onClick={confirmRep} disabled={repBusy || !rep.date} className="flex-[2] rounded-[10px] bg-sky-700 py-2.5 text-sm font-bold text-white disabled:opacity-60">{repBusy ? "저장 중…" : "교환 완료"}</button>
+                <button onClick={() => { setRep(null); setRepErr(""); }} disabled={repBusy} className={btn("secondary", "flex-1")}>취소</button>
+                <button onClick={confirmRep} disabled={repBusy || !rep.date} className={btn("primary", "flex-[2]")}>{repBusy ? "저장 중…" : "교환 완료"}</button>
               </div>
             </div>
           )}
@@ -231,8 +232,8 @@ export default function CustomerDetail({
                 <textarea autoFocus rows={3} value={memoDraft} onChange={(e) => setMemoDraft(e.target.value)} placeholder="특이사항을 적으면 날짜와 함께 메모 맨 아래에 추가됩니다"
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200" />
                 <div className="flex gap-2">
-                  <button onClick={() => setMemoDraft(null)} disabled={memoBusy} className="flex-1 rounded-[10px] border border-slate-200 bg-white py-2.5 text-sm font-medium text-slate-600">취소</button>
-                  <button disabled={memoBusy || !memoDraft.trim()} onClick={saveMemo} className="flex-[2] rounded-[10px] bg-sky-700 py-2.5 text-sm font-bold text-white disabled:opacity-60">{memoBusy ? "저장 중…" : "메모에 추가"}</button>
+                  <button onClick={() => setMemoDraft(null)} disabled={memoBusy} className={btn("secondary", "flex-1")}>취소</button>
+                  <button disabled={memoBusy || !memoDraft.trim()} onClick={saveMemo} className={btn("primary", "flex-[2]")}>{memoBusy ? "저장 중…" : "메모에 추가"}</button>
                 </div>
               </div>
             )}
@@ -248,9 +249,9 @@ export default function CustomerDetail({
         )}
       </div>
       <div className="flex gap-3 border-t border-slate-200 bg-white px-4 pt-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.5rem))]">
-        <button onClick={onEdit} className="flex-1 rounded-[10px] border border-slate-200 bg-white py-3.5 font-bold text-slate-800 active:bg-slate-50">수정</button>
+        <button onClick={onEdit} className={btn("secondary", "flex-1")}>수정</button>
         {c.filters.length > 0 && (
-          <button onClick={() => openRep(picks)} disabled={picks.length === 0 || !!rep} className="flex-[2] rounded-[10px] bg-sky-700 py-3.5 font-bold text-white active:bg-sky-800 disabled:bg-slate-300">
+          <button onClick={() => openRep(picks)} disabled={picks.length === 0 || !!rep} className={btn("primary", "flex-[2]")}>
             {picks.length ? `선택한 ${picks.length}개 교환 완료` : "교환할 필터를 선택하세요"}
           </button>
         )}

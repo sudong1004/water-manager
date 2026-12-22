@@ -1,5 +1,7 @@
 // 공용 화면 부품. 새 화면은 여기 것을 먼저 쓰고, 없으면 여기에 추가한다.
-// 글자 크기 기준: 제목 15px(Card) · 본문 base/sm · 보조 xs · 그 아래(10px 이하)는 쓰지 않는다.
+// 글자 크기 기준: 제목 15px(Card) · 본문 base/sm · 보조 xs · 그 아래(11px 미만)는 쓰지 않는다.
+// 예외: 홈 방문 예정 카드(DashboardView)는 한눈에 보려고 일부러 크게 둔다(날짜 19px 등). 줄이지 않는다.
+// 큰 버튼은 아래 btn()만 쓴다.
 import type { ReactNode } from "react";
 
 /** 방향 화살표 하나로 통일. right = 더 보기/이동, down = 펼치기(위를 향하면 접기) */
@@ -33,9 +35,26 @@ export function Card({ title, action, children }: { title: string; action?: Reac
 
 export const Empty = ({ t }: { t: string }) => <p className="py-3 text-center text-sm text-slate-400">{t}</p>;
 
-/** 필터 칩 하나. on = 선택됨 */
-export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+/** 필터 칩 하나. on = 선택됨, tone="late" = 지난 달(밀린 것)처럼 빨갛게 보일 칩 */
+export function Chip({ on, onClick, children, tone }: { on: boolean; onClick: () => void; children: ReactNode; tone?: "late" }) {
+  const cls = tone === "late"
+    ? (on ? "border-red-600 bg-red-600 font-bold text-white" : "border-red-200 bg-white text-red-700")
+    : (on ? "border-sky-700 bg-sky-700 font-bold text-white" : "border-slate-200 bg-white text-slate-500");
   return (
-    <button type="button" onClick={onClick} className={`shrink-0 rounded-full border px-3 py-1.5 text-[13px] ${on ? "border-sky-700 bg-sky-700 font-bold text-white" : "border-slate-200 bg-white text-slate-500"}`}>{children}</button>
+    <button type="button" onClick={onClick} className={`shrink-0 rounded-full border px-3 py-1.5 text-[13px] ${cls}`}>{children}</button>
   );
 }
+
+/** 큰 버튼 하나로 통일: 모서리 10px · 굵은 14px 글자 · 높이 48px 이상 · 비활성은 회색.
+ *  종류: primary(주 동작) · secondary(취소·보조) · outline(파랑 테두리) · danger(삭제) · dangerOutline(영구 삭제)
+ *  extra에는 배치용 클래스만 쓴다(flex-1, flex-[2], w-full, mt-2 …). 모양·글자는 여기서만 정한다. */
+export type BtnKind = "primary" | "secondary" | "outline" | "danger" | "dangerOutline";
+const BTN_BASE = "flex min-h-12 items-center justify-center rounded-[10px] px-4 text-sm font-bold disabled:border-slate-200 disabled:bg-slate-200 disabled:text-slate-500";
+const BTN_KIND: Record<BtnKind, string> = {
+  primary: "bg-sky-700 text-white active:bg-sky-800",
+  secondary: "border border-slate-300 bg-white text-slate-800 active:bg-slate-50",
+  outline: "border border-sky-700 bg-white text-sky-700 active:bg-sky-50",
+  danger: "bg-red-600 text-white active:bg-red-700",
+  dangerOutline: "border border-red-300 bg-white text-red-600 active:bg-red-50",
+};
+export const btn = (kind: BtnKind, extra = "") => `${BTN_BASE} ${BTN_KIND[kind]}${extra ? ` ${extra}` : ""}`;

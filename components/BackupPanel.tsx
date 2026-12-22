@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import type { Part } from "../lib/restore";
+import { btn } from "./ui";
 
 type RestorePreview = { fileName: string; data: unknown; customers: Part & { onlyCurrent: number }; payments: Part & { onlyCurrent: number }; records: Part & { onlyCurrent: number } };
 
@@ -49,8 +50,8 @@ export default function BackupPanel({ reload, notify }: { reload: () => Promise<
           <p className="mt-1 text-xs text-slate-500">마지막 백업: {lastBackup} ({backupAge === 0 ? "오늘" : `${backupAge}일 전`})</p>
         )}
         <div className="mt-3 flex gap-3">
-          <a href="/api/backup?format=json" download onClick={markBackup} className="flex-1 rounded-[10px] bg-sky-700 py-3 text-center font-bold text-white active:bg-sky-800">백업 파일 (JSON)</a>
-          <a href="/api/backup?format=xlsx" download onClick={markBackup} className="flex-1 rounded-xl border border-sky-300 bg-sky-50 py-3 text-center font-semibold text-sky-800 active:bg-sky-100">엑셀로 보기</a>
+          <a href="/api/backup?format=json" download onClick={markBackup} className={btn("primary", "flex-1")}>백업 파일 (JSON)</a>
+          <a href="/api/backup?format=xlsx" download onClick={markBackup} className={btn("secondary", "flex-1")}>엑셀로 보기</a>
         </div>
         <p className="mt-2 text-xs text-slate-400">JSON은 모든 정보가 들어 있는 복구용, 엑셀은 열어서 보기용입니다.</p>
       </section>
@@ -80,8 +81,8 @@ export default function BackupPanel({ reload, notify }: { reload: () => Promise<
             <p className="text-xs text-slate-400">신규=현재에 없어서 되살림 · 변경=현재와 달라서 파일 내용으로 덮어씀 · 현재에만=파일에 없지만 그대로 둠</p>
             {(() => { const n = rp.customers.new + rp.customers.changed + rp.payments.new + rp.payments.changed + rp.records.new + rp.records.changed; return (
               <div className="flex gap-3">
-                <button onClick={() => setRp(null)} disabled={busy} className="flex-1 rounded-[10px] border border-slate-200 py-3 font-medium text-slate-600">취소</button>
-                <button onClick={applyRestore} disabled={busy || n === 0} className="flex-[2] rounded-[10px] bg-sky-700 py-3 font-bold text-white disabled:opacity-50">{n === 0 ? "복원할 변경 없음" : `${n}건 복원`}</button>
+                <button onClick={() => setRp(null)} disabled={busy} className={btn("secondary", "flex-1")}>취소</button>
+                <button onClick={applyRestore} disabled={busy || n === 0} className={btn("primary", "flex-[2]")}>{n === 0 ? "복원할 변경 없음" : `${n}건 복원`}</button>
               </div>); })()}
           </div>
         )}

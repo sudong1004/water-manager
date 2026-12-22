@@ -1,5 +1,5 @@
 "use client";
-import { Chip } from "./ui";
+import { Chip, btn } from "./ui";
 import { useState } from "react";
 import type { CallLog, Customer } from "../lib/types";
 import { callKind, callTries, needsCall, type CallKind, type PlanItem } from "../lib/calls";
@@ -24,8 +24,8 @@ function Pill({ kind, tries, visit }: { kind: CallKind; tries: number; visit?: s
 }
 
 /** 이번 달 교환 대상 목록: 전화 걸기 + 결과 기록. 전체 / 전화할 곳 / 연락됨 / 보류로 거른다 */
-export default function CallBoard({ items, month, visitBy, open, onCall, onMap }: {
-  items: PlanItem[]; month: string; visitBy: Map<string, VisitItem>; open: (id: string) => void; onCall: OnCall; onMap: (ids: string[]) => void;
+export default function CallBoard({ items, month, done, visitBy, open, onCall, onMap }: {
+  items: PlanItem[]; month: string; done: number; visitBy: Map<string, VisitItem>; open: (id: string) => void; onCall: OnCall; onMap: (ids: string[]) => void;
 }) {
   const [f, setF] = useState<Filter>("all");
   const [w, setW] = useState("all"); // "all" 또는 "YYYY-MM": 그 달 예정인 곳만
@@ -87,7 +87,10 @@ export default function CallBoard({ items, month, visitBy, open, onCall, onMap }
   return (
     <section id="month-plan" className="scroll-mt-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">교환 대상 <span className="text-[12px] font-semibold text-slate-500">{Number(month.slice(5))}월까지</span></h2>
+        <div className="flex min-w-0 items-baseline gap-2">
+          <h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">교환 대상 <span className="text-[12px] font-semibold text-slate-500">{Number(month.slice(5))}월까지</span></h2>
+          <span className="whitespace-nowrap text-[12px] font-bold text-emerald-700">완료 {done}명</span>
+        </div>
         <div className="flex shrink-0 overflow-hidden rounded-md text-xs font-medium ring-1 ring-slate-200">
           {([["region", "지역별"], ["late", "늦은 순"]] as const).map(([k, l]) => (
             <button key={k} onClick={() => setBy(k)} className={`px-2.5 py-1.5 ${by === k ? "bg-sky-700 font-bold text-white" : "bg-white text-slate-500"}`}>{l}</button>
@@ -110,7 +113,7 @@ export default function CallBoard({ items, month, visitBy, open, onCall, onMap }
         </div>
       )}
       {f === "ok" && shown.length > 0 && (
-        <button onClick={() => onMap(shown.map((x) => x.c.id))} className="mt-2 w-full rounded-[10px] border border-sky-700 bg-white py-2.5 text-sm font-bold text-sky-700 active:bg-sky-50">연락된 {shown.length}곳 지도로 보기</button>
+        <button onClick={() => onMap(shown.map((x) => x.c.id))} className={btn("outline", "mt-2 w-full")}>연락된 {shown.length}곳 지도로 보기</button>
       )}
       {shown.length === 0 ? (
         <p className="py-6 text-center text-sm text-slate-400">{f === "todo" ? "전화할 곳이 없습니다. 👍" : "해당하는 고객이 없습니다."}</p>
@@ -166,17 +169,17 @@ function ResultSheet({ c, month, onClose, onSave }: { c: Customer; month: string
           <p className="text-[13px] font-bold">연락됨 · 방문일 정하기</p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {days.map((d, i) => (
-              <button key={d} onClick={() => setVisit(d)} className={`rounded-full px-3 py-1.5 text-sm ${visit === d ? "border border-sky-700 bg-sky-700 font-bold text-white" : "border border-slate-200 text-slate-500"}`}>{i === 0 ? "내일" : `${md(d)}(${dow(d)})`}{i === 0 ? ` ${md(d)}` : ""}</button>
+              <Chip key={d} on={visit === d} onClick={() => setVisit(d)}>{i === 0 ? "내일" : `${md(d)}(${dow(d)})`}{i === 0 ? ` ${md(d)}` : ""}</Chip>
             ))}
             <input type="date" value={visit} min={today} onChange={(e) => e.target.value && setVisit(e.target.value)} className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" aria-label="방문일 직접 선택" />
           </div>
-          <button disabled={busy} onClick={() => run("연락됨")} className="mt-2 w-full rounded-[10px] bg-sky-700 py-3 font-bold text-white active:bg-sky-800 disabled:opacity-50">{md(visit)}({dow(visit)}) 방문 예정으로 저장</button>
+          <button disabled={busy} onClick={() => run("연락됨")} className={btn("primary", "mt-2 w-full")}>{md(visit)}({dow(visit)}) 방문 예정으로 저장</button>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <button disabled={busy} onClick={() => run("부재중")} className="rounded-[10px] border border-slate-200 py-3 text-sm font-bold active:bg-slate-50 disabled:opacity-50">부재중<span className="block text-xs font-normal text-slate-500">{tries + 1}회째 · 전화할 곳에 남김</span></button>
-          <button disabled={busy} onClick={() => run("보류")} className="rounded-[10px] border border-slate-200 py-3 text-sm font-bold active:bg-slate-50 disabled:opacity-50">보류<span className="block text-xs font-normal text-slate-500">이번 달은 건너뜀</span></button>
+          <button disabled={busy} onClick={() => run("부재중")} className={btn("secondary", "flex-col")}>부재중<span className="block text-xs font-normal text-slate-500">{tries + 1}회째 · 전화할 곳에 남김</span></button>
+          <button disabled={busy} onClick={() => run("보류")} className={btn("secondary", "flex-col")}>보류<span className="block text-xs font-normal text-slate-500">이번 달은 건너뜀</span></button>
         </div>
-        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="메모 (예: 오후만 가능)" maxLength={60} className="w-full rounded-[10px] border border-slate-200 px-3 py-2.5 text-sm" />
+        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="메모 (예: 오후만 가능)" maxLength={60} className={btn("secondary", "w-full")} />
         <button onClick={onClose} className="w-full py-2 text-sm text-slate-500">닫기 (기록하지 않음)</button>
       </div>
     </div>

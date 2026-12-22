@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { Customer, FilterItem } from "../lib/types";
 import { addDays, cycleLabel, dueDate, todayStr } from "../lib/utils";
+import { btn } from "./ui";
 
 const inputCls =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200";
@@ -135,7 +136,7 @@ export default function CustomerForm({
             <input className={`${inputCls} mt-2`} value={delName} onChange={(e) => setDelName(e.target.value)} placeholder="고객명 입력" />
             <button type="button" disabled={deleting || delName.trim() !== initial.name.trim()}
               onClick={async () => { setDeleting(true); setErr(""); try { await onDelete(); } catch (e) { setErr((e as Error).message); setDeleting(false); } }}
-              className="mt-2 w-full rounded-xl bg-red-600 py-3 font-semibold text-white disabled:opacity-40 active:bg-red-700">{deleting ? "이동 중…" : "휴지통으로 이동"}</button>
+              className={btn("danger", "mt-2 w-full")}>{deleting ? "이동 중…" : "휴지통으로 이동"}</button>
           </section>
         )}
       </div>
@@ -143,8 +144,8 @@ export default function CustomerForm({
       <div className="border-t border-slate-200 bg-white px-4 pt-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.5rem))]">
         {err && <p className="mb-2 text-sm text-red-600">{err}</p>}
         <div className="flex gap-3">
-          <button type="button" onClick={onCancel} className="flex-1 rounded-[10px] border border-slate-200 py-3.5 font-medium text-slate-700 active:bg-slate-50">취소</button>
-          <button type="submit" disabled={saving} className="flex-[2] rounded-[10px] bg-sky-700 py-3.5 font-bold text-white active:bg-sky-800 disabled:opacity-60">
+          <button type="button" onClick={onCancel} className={btn("secondary", "flex-1")}>취소</button>
+          <button type="submit" disabled={saving} className={btn("primary", "flex-[2]")}>
             {saving ? "저장 중…" : isNew ? "등록하기" : "저장하기"}
           </button>
         </div>

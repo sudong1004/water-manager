@@ -5,6 +5,7 @@ import AddrLines from "./AddrLines";
 import AddrToggle from "./AddrToggle";
 import { byVisit, dueLabel, dueTone, firstPhone, fullAddr, nextDue, phones, regionOf, thisMonth, timeLabel, toCSV, todayStr, visitItems, won } from "../lib/utils";
 import type { ServiceRecord } from "../lib/types";
+import { btn, Chip } from "./ui";
 
 type Seg = string; // "all" | "visit"(방문 예정) | "none"(교환 정보 없음) | "YYYY-MM"(교환 예정일이 그 달인 고객, 지난 달 것도 그 달에 남는다)
 type Sort = "due" | "region" | "name" | "recent";
@@ -126,9 +127,9 @@ export default function CustomersView({
       </div>
       <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1">
         {segs.map((s) => (
-          <button key={s.k} onClick={() => setSeg(s.k)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] ${seg === s.k ? (past(s.k) ? "border-red-600 bg-red-600 font-bold text-white" : "border-sky-700 bg-sky-700 font-bold text-white") : past(s.k) ? "border-red-200 bg-white text-red-700" : "border-slate-200 bg-white text-slate-500"}`}>
+          <Chip key={s.k} on={seg === s.k} tone={past(s.k) ? "late" : undefined} onClick={() => setSeg(s.k)}>
             {s.label} <span className={seg === s.k ? "opacity-90" : "text-slate-400"}>{s.n}</span>
-          </button>
+          </Chip>
         ))}
       </div>
 
@@ -221,7 +222,7 @@ export default function CustomersView({
             <div className="flex items-center justify-between"><span className="text-sm font-semibold">미수금 있는 고객만</span>
               <button onClick={() => setDebtOnly(!debtOnly)} role="switch" aria-checked={debtOnly} className={`h-7 w-12 rounded-full p-0.5 transition ${debtOnly ? "bg-sky-700" : "bg-slate-300"}`}><span className={`block h-6 w-6 rounded-full bg-white shadow transition ${debtOnly ? "translate-x-5" : ""}`} /></button></div>
             <div><span className="mb-1 block text-xs font-semibold text-slate-500">주소 표기</span><AddrToggle /></div>
-            <button onClick={() => setFsheet(false)} className="w-full rounded-[10px] bg-sky-700 py-3 font-bold text-white active:bg-sky-800">{shown.length}명 보기</button>
+            <button onClick={() => setFsheet(false)} className={btn("primary", "w-full")}>{shown.length}명 보기</button>
           </div>
         </div>
       )}

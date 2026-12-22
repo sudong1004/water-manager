@@ -1,5 +1,5 @@
 "use client";
-import { Chevron } from "./ui";
+import { Chevron, btn } from "./ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CallLog, Customer, Payment, ServiceRecord } from "../lib/types";
 import { balanceOf, emptyCustomer, pendingVisitRecord, thisMonth, todayStr } from "../lib/utils";
@@ -276,7 +276,7 @@ export default function CustomerApp() {
         loadErr ? (
           <div className="flex flex-col items-center gap-3 py-24 text-center">
             <p className="px-6 text-sm text-red-600">{loadErr}</p>
-            <button onClick={firstLoad} className="rounded-xl bg-sky-700 px-5 py-2.5 font-semibold text-white active:bg-sky-800">다시 불러오기</button>
+            <button onClick={firstLoad} className={btn("primary")}>다시 불러오기</button>
           </div>
         ) : <p className="py-24 text-center text-slate-400">불러오는 중…</p>
       ) : (

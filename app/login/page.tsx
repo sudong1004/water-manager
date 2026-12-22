@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { browserClient } from "../../lib/supabase/client";
 import { USE_SUPABASE } from "../../lib/supabase/env";
+import { btn } from "../../components/ui";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -39,7 +40,7 @@ export default function LoginPage() {
         <input className={inp} type="email" autoComplete="email" placeholder="이메일" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <input className={inp} type="password" autoComplete="current-password" placeholder="비밀번호" value={pw} onChange={(e) => setPw(e.target.value)} required />
         {err && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
-        <button disabled={busy} className="w-full rounded-xl bg-sky-700 py-3 font-semibold text-white active:bg-sky-800 disabled:opacity-60">{busy ? "로그인 중…" : "로그인"}</button>
+        <button disabled={busy} className={btn("primary", "w-full")}>{busy ? "로그인 중…" : "로그인"}</button>
       </form>
     </main>
   );
